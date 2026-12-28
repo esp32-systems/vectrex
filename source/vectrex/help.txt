@@ -1,0 +1,20 @@
+Options :
+  -start <path>    a cartridge (.col, .rom, .bin, or a .zip with one in it) on the storage
+  -load <file>     one from the PC
+  -50hz  -60hz     a European one, or an American (the usual one)
+  -quicktitle      hurry through the 12 seconds of the console's title
+  -shape <n>       pixels : 0 square, 1 as wide as a television's (the usual), 2 all the display's width
+  -mouse <n>       0 for the games that use it (the usual), 1 a spinner, 2 the Roller Controller, 3 not used
+  -turbo           as fast as it can go
+  -speed <n>       run at n times the speed, 1-16 ; 0 is flat out
+  -frames <n>      run for n frames, then close
+  -press <text>    hold the controllers' buttons : "60:1 70:- 100:ra/l" is key 1 at frame 60, nothing at 70, then
+                   right and fire, with left on the second. The letters are u r d l, a b (the fire buttons),
+                   p c (purple and blue) and 0-9 * #. < and > turn the spinner 8 steps
+  -screenshot <f>  save the display (a PPM file) when it closes
+  -dump <f>        save the 64K that the Z80 sees when it closes
+  -dumpvram <f>    save the video chip's 16K when it closes
+  -samples <f>     save the sound : 16 bit samples, two channels, 48000Hz
+
+Print Screen is the menu, and Scroll Lock the debugger. Ctrl-Escape turns it off and on, Ctrl-F1 is its reset
+button and Ctrl-F12 turbo.

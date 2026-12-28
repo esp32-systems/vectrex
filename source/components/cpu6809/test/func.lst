@@ -1,0 +1,848 @@
+                      (         func.asm):00001         * *******************************************************************************************
+                      (         func.asm):00002         *
+                      (         func.asm):00003         *       Self checking tests for the 6809 emulation : "make" in this directory runs them.
+                      (         func.asm):00004         *       testno ($FF02) is the test it is on, status ($FF01) is 1 if it passed, $FF if not.
+                      (         func.asm):00005         *       Writing $FF10 sets the IRQ line, $FF11 FIRQ, and $FF12 pulses NMI.
+                      (         func.asm):00006         *
+                      (         func.asm):00007         * *******************************************************************************************
+     FF01             (         func.asm):00008         status  equ $FF01
+     FF02             (         func.asm):00009         testno  equ $FF02
+     FF10             (         func.asm):00010         IRQIO   equ $FF10
+     FF11             (         func.asm):00011         FIRQIO  equ $FF11
+     FF12             (         func.asm):00012         NMIIO   equ $FF12
+     0080             (         func.asm):00013         CC_E equ $80
+     0040             (         func.asm):00014         CC_F equ $40
+     0020             (         func.asm):00015         CC_H equ $20
+     0010             (         func.asm):00016         CC_I equ $10
+     0008             (         func.asm):00017         CC_N equ 8
+     0004             (         func.asm):00018         CC_Z equ 4
+     0002             (         func.asm):00019         CC_V equ 2
+     0001             (         func.asm):00020         CC_C equ 1
+                      (         func.asm):00021         
+0000                  (         func.asm):00022         TEST    macro
+                      (         func.asm):00023                 inc testno
+                      (         func.asm):00024                 endm
+                      (         func.asm):00025         * check flags : mask, value
+0000                  (         func.asm):00026         ECC     macro
+                      (         func.asm):00027                 pshs cc,a
+                      (         func.asm):00028                 lda ,s
+                      (         func.asm):00029                 anda #\1
+                      (         func.asm):00030                 cmpa #\2
+                      (         func.asm):00031                 lbne fail
+                      (         func.asm):00032                 puls cc,a
+                      (         func.asm):00033                 endm
+0000                  (         func.asm):00034         EQA     macro
+                      (         func.asm):00035                 cmpa #\1
+                      (         func.asm):00036                 lbne fail
+                      (         func.asm):00037                 endm
+0000                  (         func.asm):00038         EQB     macro
+                      (         func.asm):00039                 cmpb #\1
+                      (         func.asm):00040                 lbne fail
+                      (         func.asm):00041                 endm
+0000                  (         func.asm):00042         EQD     macro
+                      (         func.asm):00043                 cmpd #\1
+                      (         func.asm):00044                 lbne fail
+                      (         func.asm):00045                 endm
+0000                  (         func.asm):00046         EQX     macro
+                      (         func.asm):00047                 cmpx #\1
+                      (         func.asm):00048                 lbne fail
+                      (         func.asm):00049                 endm
+0000                  (         func.asm):00050         EQY     macro
+                      (         func.asm):00051                 cmpy #\1
+                      (         func.asm):00052                 lbne fail
+                      (         func.asm):00053                 endm
+0000                  (         func.asm):00054         EQU     macro
+                      (         func.asm):00055                 cmpu #\1
+                      (         func.asm):00056                 lbne fail
+                      (         func.asm):00057                 endm
+0000                  (         func.asm):00058         EQM     macro
+                      (         func.asm):00059                 pshs a
+                      (         func.asm):00060                 lda \1
+                      (         func.asm):00061                 cmpa #\2
+                      (         func.asm):00062                 lbne fail
+                      (         func.asm):00063                 puls a
+                      (         func.asm):00064                 endm
+                      (         func.asm):00065         
+                      (         func.asm):00066                 org $1000
+1000 10CE7F00         (         func.asm):00067         start   lds #$7F00
+1004 CE7000           (         func.asm):00068                 ldu #$7000
+1007 7FFF02           (         func.asm):00069                 clr testno
+                      (         func.asm):00070         * ---------------- 8 bit arithmetic
+                      (         func.asm):00071                 TEST                    ; 1
+100A 7CFF02           (             TEST):00001                 inc testno
+100D 867F             (         func.asm):00072                 lda #$7F
+100F 8B01             (         func.asm):00073                 adda #1
+                      (         func.asm):00074                 ECC $2F,CC_H|CC_N|CC_V
+1011 3403             (              ECC):00001                 pshs cc,a
+1013 A6E4             (              ECC):00002                 lda ,s
+1015 842F             (              ECC):00003                 anda #$2F
+1017 812A             (              ECC):00004                 cmpa #CC_H|CC_N|CC_V
+1019 10260621         (              ECC):00005                 lbne fail
+101D 3503             (              ECC):00006                 puls cc,a
+                      (         func.asm):00075                 EQA $80
+101F 8180             (              EQA):00001                 cmpa #$80
+1021 10260619         (              EQA):00002                 lbne fail
+                      (         func.asm):00076                 TEST                    ; 2
+1025 7CFF02           (             TEST):00001                 inc testno
+1028 86FF             (         func.asm):00077                 lda #$FF
+102A 8B01             (         func.asm):00078                 adda #1
+                      (         func.asm):00079                 ECC $2F,CC_H|CC_Z|CC_C
+102C 3403             (              ECC):00001                 pshs cc,a
+102E A6E4             (              ECC):00002                 lda ,s
+1030 842F             (              ECC):00003                 anda #$2F
+1032 8125             (              ECC):00004                 cmpa #CC_H|CC_Z|CC_C
+1034 10260606         (              ECC):00005                 lbne fail
+1038 3503             (              ECC):00006                 puls cc,a
+                      (         func.asm):00080                 TEST                    ; 3
+103A 7CFF02           (             TEST):00001                 inc testno
+103D 1C00             (         func.asm):00081                 andcc #0
+103F 8610             (         func.asm):00082                 lda #$10
+1041 8020             (         func.asm):00083                 suba #$20
+                      (         func.asm):00084                 ECC $0F,CC_N|CC_C
+1043 3403             (              ECC):00001                 pshs cc,a
+1045 A6E4             (              ECC):00002                 lda ,s
+1047 840F             (              ECC):00003                 anda #$0F
+1049 8109             (              ECC):00004                 cmpa #CC_N|CC_C
+104B 102605EF         (              ECC):00005                 lbne fail
+104F 3503             (              ECC):00006                 puls cc,a
+                      (         func.asm):00085                 EQA $F0
+1051 81F0             (              EQA):00001                 cmpa #$F0
+1053 102605E7         (              EQA):00002                 lbne fail
+                      (         func.asm):00086                 TEST                    ; 4
+1057 7CFF02           (             TEST):00001                 inc testno
+105A 8680             (         func.asm):00087                 lda #$80
+105C 8001             (         func.asm):00088                 suba #1
+                      (         func.asm):00089                 ECC $0F,CC_V
+105E 3403             (              ECC):00001                 pshs cc,a
+1060 A6E4             (              ECC):00002                 lda ,s
+1062 840F             (              ECC):00003                 anda #$0F
+1064 8102             (              ECC):00004                 cmpa #CC_V
+1066 102605D4         (              ECC):00005                 lbne fail
+106A 3503             (              ECC):00006                 puls cc,a
+                      (         func.asm):00090                 EQA $7F
+106C 817F             (              EQA):00001                 cmpa #$7F
+106E 102605CC         (              EQA):00002                 lbne fail
+                      (         func.asm):00091                 TEST                    ; 5
+1072 7CFF02           (             TEST):00001                 inc testno
+1075 1A01             (         func.asm):00092                 orcc #CC_C
+1077 8610             (         func.asm):00093                 lda #$10
+1079 8910             (         func.asm):00094                 adca #$10
+                      (         func.asm):00095                 EQA $21
+107B 8121             (              EQA):00001                 cmpa #$21
+107D 102605BD         (              EQA):00002                 lbne fail
+1081 1A01             (         func.asm):00096                 orcc #CC_C
+1083 8610             (         func.asm):00097                 lda #$10
+1085 8201             (         func.asm):00098                 sbca #$01
+                      (         func.asm):00099                 EQA $0E
+1087 810E             (              EQA):00001                 cmpa #$0E
+1089 102605B1         (              EQA):00002                 lbne fail
+                      (         func.asm):00100                 TEST                    ; 6
+108D 7CFF02           (             TEST):00001                 inc testno
+1090 C605             (         func.asm):00101                 ldb #5
+1092 C105             (         func.asm):00102                 cmpb #5
+                      (         func.asm):00103                 ECC $0F,CC_Z
+1094 3403             (              ECC):00001                 pshs cc,a
+1096 A6E4             (              ECC):00002                 lda ,s
+1098 840F             (              ECC):00003                 anda #$0F
+109A 8104             (              ECC):00004                 cmpa #CC_Z
+109C 1026059E         (              ECC):00005                 lbne fail
+10A0 3503             (              ECC):00006                 puls cc,a
+10A2 C106             (         func.asm):00104                 cmpb #6
+                      (         func.asm):00105                 ECC $0F,CC_N|CC_C
+10A4 3403             (              ECC):00001                 pshs cc,a
+10A6 A6E4             (              ECC):00002                 lda ,s
+10A8 840F             (              ECC):00003                 anda #$0F
+10AA 8109             (              ECC):00004                 cmpa #CC_N|CC_C
+10AC 1026058E         (              ECC):00005                 lbne fail
+10B0 3503             (              ECC):00006                 puls cc,a
+                      (         func.asm):00106         * ---------------- unary
+                      (         func.asm):00107                 TEST                    ; 7
+10B2 7CFF02           (             TEST):00001                 inc testno
+10B5 8680             (         func.asm):00108                 lda #$80
+10B7 40               (         func.asm):00109                 nega
+                      (         func.asm):00110                 ECC $0F,CC_N|CC_V|CC_C
+10B8 3403             (              ECC):00001                 pshs cc,a
+10BA A6E4             (              ECC):00002                 lda ,s
+10BC 840F             (              ECC):00003                 anda #$0F
+10BE 810B             (              ECC):00004                 cmpa #CC_N|CC_V|CC_C
+10C0 1026057A         (              ECC):00005                 lbne fail
+10C4 3503             (              ECC):00006                 puls cc,a
+                      (         func.asm):00111                 EQA $80
+10C6 8180             (              EQA):00001                 cmpa #$80
+10C8 10260572         (              EQA):00002                 lbne fail
+10CC 4F               (         func.asm):00112                 clra
+10CD 40               (         func.asm):00113                 nega
+                      (         func.asm):00114                 ECC $0F,CC_Z
+10CE 3403             (              ECC):00001                 pshs cc,a
+10D0 A6E4             (              ECC):00002                 lda ,s
+10D2 840F             (              ECC):00003                 anda #$0F
+10D4 8104             (              ECC):00004                 cmpa #CC_Z
+10D6 10260564         (              ECC):00005                 lbne fail
+10DA 3503             (              ECC):00006                 puls cc,a
+                      (         func.asm):00115                 TEST                    ; 8
+10DC 7CFF02           (             TEST):00001                 inc testno
+10DF 8655             (         func.asm):00116                 lda #$55
+10E1 43               (         func.asm):00117                 coma
+                      (         func.asm):00118                 ECC $0F,CC_N|CC_C
+10E2 3403             (              ECC):00001                 pshs cc,a
+10E4 A6E4             (              ECC):00002                 lda ,s
+10E6 840F             (              ECC):00003                 anda #$0F
+10E8 8109             (              ECC):00004                 cmpa #CC_N|CC_C
+10EA 10260550         (              ECC):00005                 lbne fail
+10EE 3503             (              ECC):00006                 puls cc,a
+                      (         func.asm):00119                 EQA $AA
+10F0 81AA             (              EQA):00001                 cmpa #$AA
+10F2 10260548         (              EQA):00002                 lbne fail
+                      (         func.asm):00120                 TEST                    ; 9
+10F6 7CFF02           (             TEST):00001                 inc testno
+10F9 8681             (         func.asm):00121                 lda #$81
+10FB 44               (         func.asm):00122                 lsra
+                      (         func.asm):00123                 ECC $0F,CC_C
+10FC 3403             (              ECC):00001                 pshs cc,a
+10FE A6E4             (              ECC):00002                 lda ,s
+1100 840F             (              ECC):00003                 anda #$0F
+1102 8101             (              ECC):00004                 cmpa #CC_C
+1104 10260536         (              ECC):00005                 lbne fail
+1108 3503             (              ECC):00006                 puls cc,a
+                      (         func.asm):00124                 EQA $40
+110A 8140             (              EQA):00001                 cmpa #$40
+110C 1026052E         (              EQA):00002                 lbne fail
+1110 8681             (         func.asm):00125                 lda #$81
+1112 47               (         func.asm):00126                 asra
+                      (         func.asm):00127                 ECC $0F,CC_N|CC_C
+1113 3403             (              ECC):00001                 pshs cc,a
+1115 A6E4             (              ECC):00002                 lda ,s
+1117 840F             (              ECC):00003                 anda #$0F
+1119 8109             (              ECC):00004                 cmpa #CC_N|CC_C
+111B 1026051F         (              ECC):00005                 lbne fail
+111F 3503             (              ECC):00006                 puls cc,a
+                      (         func.asm):00128                 EQA $C0
+1121 81C0             (              EQA):00001                 cmpa #$C0
+1123 10260517         (              EQA):00002                 lbne fail
+                      (         func.asm):00129                 TEST                    ; 10
+1127 7CFF02           (             TEST):00001                 inc testno
+112A 1C00             (         func.asm):00130                 andcc #0
+112C 8681             (         func.asm):00131                 lda #$81
+112E 46               (         func.asm):00132                 rora
+                      (         func.asm):00133                 ECC $0F,CC_C
+112F 3403             (              ECC):00001                 pshs cc,a
+1131 A6E4             (              ECC):00002                 lda ,s
+1133 840F             (              ECC):00003                 anda #$0F
+1135 8101             (              ECC):00004                 cmpa #CC_C
+1137 10260503         (              ECC):00005                 lbne fail
+113B 3503             (              ECC):00006                 puls cc,a
+                      (         func.asm):00134                 EQA $40
+113D 8140             (              EQA):00001                 cmpa #$40
+113F 102604FB         (              EQA):00002                 lbne fail
+1143 1A01             (         func.asm):00135                 orcc #CC_C
+1145 8640             (         func.asm):00136                 lda #$40
+1147 49               (         func.asm):00137                 rola
+                      (         func.asm):00138                 ECC $0F,CC_N|CC_V
+1148 3403             (              ECC):00001                 pshs cc,a
+114A A6E4             (              ECC):00002                 lda ,s
+114C 840F             (              ECC):00003                 anda #$0F
+114E 810A             (              ECC):00004                 cmpa #CC_N|CC_V
+1150 102604EA         (              ECC):00005                 lbne fail
+1154 3503             (              ECC):00006                 puls cc,a
+                      (         func.asm):00139                 EQA $81
+1156 8181             (              EQA):00001                 cmpa #$81
+1158 102604E2         (              EQA):00002                 lbne fail
+                      (         func.asm):00140                 TEST                    ; 11
+115C 7CFF02           (             TEST):00001                 inc testno
+115F 86C0             (         func.asm):00141                 lda #$C0
+1161 48               (         func.asm):00142                 asla
+                      (         func.asm):00143                 ECC $0F,CC_N|CC_C
+1162 3403             (              ECC):00001                 pshs cc,a
+1164 A6E4             (              ECC):00002                 lda ,s
+1166 840F             (              ECC):00003                 anda #$0F
+1168 8109             (              ECC):00004                 cmpa #CC_N|CC_C
+116A 102604D0         (              ECC):00005                 lbne fail
+116E 3503             (              ECC):00006                 puls cc,a
+                      (         func.asm):00144                 EQA $80
+1170 8180             (              EQA):00001                 cmpa #$80
+1172 102604C8         (              EQA):00002                 lbne fail
+                      (         func.asm):00145                 TEST                    ; 12
+1176 7CFF02           (             TEST):00001                 inc testno
+1179 8680             (         func.asm):00146                 lda #$80
+117B 4A               (         func.asm):00147                 deca
+                      (         func.asm):00148                 ECC $0E,CC_V
+117C 3403             (              ECC):00001                 pshs cc,a
+117E A6E4             (              ECC):00002                 lda ,s
+1180 840E             (              ECC):00003                 anda #$0E
+1182 8102             (              ECC):00004                 cmpa #CC_V
+1184 102604B6         (              ECC):00005                 lbne fail
+1188 3503             (              ECC):00006                 puls cc,a
+118A 867F             (         func.asm):00149                 lda #$7F
+118C 4C               (         func.asm):00150                 inca
+                      (         func.asm):00151                 ECC $0E,CC_N|CC_V
+118D 3403             (              ECC):00001                 pshs cc,a
+118F A6E4             (              ECC):00002                 lda ,s
+1191 840E             (              ECC):00003                 anda #$0E
+1193 810A             (              ECC):00004                 cmpa #CC_N|CC_V
+1195 102604A5         (              ECC):00005                 lbne fail
+1199 3503             (              ECC):00006                 puls cc,a
+                      (         func.asm):00152                 TEST                    ; 13
+119B 7CFF02           (             TEST):00001                 inc testno
+119E 8633             (         func.asm):00153                 lda #$33
+11A0 B72000           (         func.asm):00154                 sta $2000
+11A3 7C2000           (         func.asm):00155                 inc $2000
+                      (         func.asm):00156                 EQM $2000,$34
+11A6 3402             (              EQM):00001                 pshs a
+11A8 B62000           (              EQM):00002                 lda $2000
+11AB 8134             (              EQM):00003                 cmpa #$34
+11AD 1026048D         (              EQM):00004                 lbne fail
+11B1 3502             (              EQM):00005                 puls a
+11B3 7A2000           (         func.asm):00157                 dec $2000
+11B6 732000           (         func.asm):00158                 com $2000
+                      (         func.asm):00159                 EQM $2000,$CC
+11B9 3402             (              EQM):00001                 pshs a
+11BB B62000           (              EQM):00002                 lda $2000
+11BE 81CC             (              EQM):00003                 cmpa #$CC
+11C0 1026047A         (              EQM):00004                 lbne fail
+11C4 3502             (              EQM):00005                 puls a
+11C6 7F2000           (         func.asm):00160                 clr $2000
+                      (         func.asm):00161                 ECC $0F,CC_Z
+11C9 3403             (              ECC):00001                 pshs cc,a
+11CB A6E4             (              ECC):00002                 lda ,s
+11CD 840F             (              ECC):00003                 anda #$0F
+11CF 8104             (              ECC):00004                 cmpa #CC_Z
+11D1 10260469         (              ECC):00005                 lbne fail
+11D5 3503             (              ECC):00006                 puls cc,a
+                      (         func.asm):00162                 TEST                    ; 14  DAA
+11D7 7CFF02           (             TEST):00001                 inc testno
+11DA 8619             (         func.asm):00163                 lda #$19
+11DC 8B28             (         func.asm):00164                 adda #$28
+11DE 19               (         func.asm):00165                 daa
+                      (         func.asm):00166                 EQA $47
+11DF 8147             (              EQA):00001                 cmpa #$47
+11E1 10260459         (              EQA):00002                 lbne fail
+11E5 8699             (         func.asm):00167                 lda #$99
+11E7 8B01             (         func.asm):00168                 adda #$01
+11E9 19               (         func.asm):00169                 daa
+                      (         func.asm):00170                 ECC $01,CC_C
+11EA 3403             (              ECC):00001                 pshs cc,a
+11EC A6E4             (              ECC):00002                 lda ,s
+11EE 8401             (              ECC):00003                 anda #$01
+11F0 8101             (              ECC):00004                 cmpa #CC_C
+11F2 10260448         (              ECC):00005                 lbne fail
+11F6 3503             (              ECC):00006                 puls cc,a
+                      (         func.asm):00171                 EQA $00
+11F8 8100             (              EQA):00001                 cmpa #$00
+11FA 10260440         (              EQA):00002                 lbne fail
+                      (         func.asm):00172                 TEST                    ; 15 MUL SEX
+11FE 7CFF02           (             TEST):00001                 inc testno
+1201 86C8             (         func.asm):00173                 lda #200
+1203 C664             (         func.asm):00174                 ldb #100
+1205 3D               (         func.asm):00175                 mul
+                      (         func.asm):00176                 EQD 20000
+1206 10834E20         (              EQD):00001                 cmpd #20000
+120A 10260430         (              EQD):00002                 lbne fail
+120E C680             (         func.asm):00177                 ldb #$80
+1210 1D               (         func.asm):00178                 sex
+                      (         func.asm):00179                 ECC $0C,CC_N
+1211 3403             (              ECC):00001                 pshs cc,a
+1213 A6E4             (              ECC):00002                 lda ,s
+1215 840C             (              ECC):00003                 anda #$0C
+1217 8108             (              ECC):00004                 cmpa #CC_N
+1219 10260421         (              ECC):00005                 lbne fail
+121D 3503             (              ECC):00006                 puls cc,a
+                      (         func.asm):00180                 EQD $FF80
+121F 1083FF80         (              EQD):00001                 cmpd #$FF80
+1223 10260417         (              EQD):00002                 lbne fail
+                      (         func.asm):00181         * ---------------- 16 bit
+                      (         func.asm):00182                 TEST                    ; 16
+1227 7CFF02           (             TEST):00001                 inc testno
+122A CC7FFF           (         func.asm):00183                 ldd #$7FFF
+122D C30001           (         func.asm):00184                 addd #1
+                      (         func.asm):00185                 ECC $0F,CC_N|CC_V
+1230 3403             (              ECC):00001                 pshs cc,a
+1232 A6E4             (              ECC):00002                 lda ,s
+1234 840F             (              ECC):00003                 anda #$0F
+1236 810A             (              ECC):00004                 cmpa #CC_N|CC_V
+1238 10260402         (              ECC):00005                 lbne fail
+123C 3503             (              ECC):00006                 puls cc,a
+                      (         func.asm):00186                 EQD $8000
+123E 10838000         (              EQD):00001                 cmpd #$8000
+1242 102603F8         (              EQD):00002                 lbne fail
+1246 838001           (         func.asm):00187                 subd #$8001
+                      (         func.asm):00188                 ECC $0F,CC_N|CC_C
+1249 3403             (              ECC):00001                 pshs cc,a
+124B A6E4             (              ECC):00002                 lda ,s
+124D 840F             (              ECC):00003                 anda #$0F
+124F 8109             (              ECC):00004                 cmpa #CC_N|CC_C
+1251 102603E9         (              ECC):00005                 lbne fail
+1255 3503             (              ECC):00006                 puls cc,a
+                      (         func.asm):00189                 EQD $FFFF
+1257 1083FFFF         (              EQD):00001                 cmpd #$FFFF
+125B 102603DF         (              EQD):00002                 lbne fail
+125F 8E1234           (         func.asm):00190                 ldx #$1234
+1262 8C1234           (         func.asm):00191                 cmpx #$1234
+                      (         func.asm):00192                 ECC $0F,CC_Z
+1265 3403             (              ECC):00001                 pshs cc,a
+1267 A6E4             (              ECC):00002                 lda ,s
+1269 840F             (              ECC):00003                 anda #$0F
+126B 8104             (              ECC):00004                 cmpa #CC_Z
+126D 102603CD         (              ECC):00005                 lbne fail
+1271 3503             (              ECC):00006                 puls cc,a
+                      (         func.asm):00193                 TEST                    ; 17 indexed
+1273 7CFF02           (             TEST):00001                 inc testno
+1276 8E2000           (         func.asm):00194                 ldx #$2000
+1279 8611             (         func.asm):00195                 lda #$11
+127B A780             (         func.asm):00196                 sta ,x+
+127D 8622             (         func.asm):00197                 lda #$22
+127F A780             (         func.asm):00198                 sta ,x+
+1281 CC3344           (         func.asm):00199                 ldd #$3344
+1284 ED81             (         func.asm):00200                 std ,x++
+                      (         func.asm):00201                 EQX $2004
+1286 8C2004           (              EQX):00001                 cmpx #$2004
+1289 102603B1         (              EQX):00002                 lbne fail
+128D A682             (         func.asm):00202                 lda ,-x
+                      (         func.asm):00203                 EQA $44
+128F 8144             (              EQA):00001                 cmpa #$44
+1291 102603A9         (              EQA):00002                 lbne fail
+1295 EC83             (         func.asm):00204                 ldd ,--x
+                      (         func.asm):00205                 EQD $2233
+1297 10832233         (              EQD):00001                 cmpd #$2233
+129B 1026039F         (              EQD):00002                 lbne fail
+                      (         func.asm):00206                 EQX $2001
+129F 8C2001           (              EQX):00001                 cmpx #$2001
+12A2 10260398         (              EQX):00002                 lbne fail
+12A6 A61F             (         func.asm):00207                 lda -1,x
+                      (         func.asm):00208                 EQA $11
+12A8 8111             (              EQA):00001                 cmpa #$11
+12AA 10260390         (              EQA):00002                 lbne fail
+12AE 108E1FF0         (         func.asm):00209                 ldy #$1FF0
+12B2 A6A811           (         func.asm):00210                 lda $11,y
+                      (         func.asm):00211                 EQA $22
+12B5 8122             (              EQA):00001                 cmpa #$22
+12B7 10260383         (              EQA):00002                 lbne fail
+12BB A6890100         (         func.asm):00212                 lda 256,x
+12BF C602             (         func.asm):00213                 ldb #2
+12C1 A685             (         func.asm):00214                 lda b,x
+                      (         func.asm):00215                 EQA $44
+12C3 8144             (              EQA):00001                 cmpa #$44
+12C5 10260375         (              EQA):00002                 lbne fail
+12C9 CC0001           (         func.asm):00216                 ldd #1
+12CC A68B             (         func.asm):00217                 lda d,x
+                      (         func.asm):00218                 EQA $33
+12CE 8133             (              EQA):00001                 cmpa #$33
+12D0 1026036A         (              EQA):00002                 lbne fail
+                      (         func.asm):00219                 TEST                    ; 18 indirect, pcr
+12D4 7CFF02           (             TEST):00001                 inc testno
+12D7 8E2010           (         func.asm):00220                 ldx #$2010
+12DA BF2020           (         func.asm):00221                 stx $2020
+12DD 108E1234         (         func.asm):00222                 ldy #$1234
+12E1 10BF2010         (         func.asm):00223                 sty $2010
+12E5 EC9F2020         (         func.asm):00224                 ldd [$2020]
+                      (         func.asm):00225                 EQD $1234
+12E9 10831234         (              EQD):00001                 cmpd #$1234
+12ED 1026034D         (              EQD):00002                 lbne fail
+12F1 8E2020           (         func.asm):00226                 ldx #$2020
+12F4 EC94             (         func.asm):00227                 ldd [,x]
+                      (         func.asm):00228                 EQD $1234
+12F6 10831234         (              EQD):00001                 cmpd #$1234
+12FA 10260340         (              EQD):00002                 lbne fail
+12FE EC9800           (         func.asm):00229                 ldd [0,x]
+                      (         func.asm):00230                 EQD $1234
+1301 10831234         (              EQD):00001                 cmpd #$1234
+1305 10260335         (              EQD):00002                 lbne fail
+1309 A68D0014         (         func.asm):00231                 lda pcrdata,pcr
+                      (         func.asm):00232                 EQA $5A
+130D 815A             (              EQA):00001                 cmpa #$5A
+130F 1026032B         (              EQA):00002                 lbne fail
+1313 308D000A         (         func.asm):00233                 leax pcrdata,pcr
+1317 A684             (         func.asm):00234                 lda ,x
+                      (         func.asm):00235                 EQA $5A
+1319 815A             (              EQA):00001                 cmpa #$5A
+131B 1026031F         (              EQA):00002                 lbne fail
+131F 2001             (         func.asm):00236                 bra pcrskip
+1321 5A               (         func.asm):00237         pcrdata fcb $5A
+1322                  (         func.asm):00238         pcrskip
+                      (         func.asm):00239                 TEST                    ; 19 stack ops
+1322 7CFF02           (             TEST):00001                 inc testno
+1325 8601             (         func.asm):00240                 lda #1
+1327 C602             (         func.asm):00241                 ldb #2
+1329 8E3333           (         func.asm):00242                 ldx #$3333
+132C 3416             (         func.asm):00243                 pshs a,b,x
+132E 4F               (         func.asm):00244                 clra
+132F 5F               (         func.asm):00245                 clrb
+1330 8E0000           (         func.asm):00246                 ldx #0
+1333 3516             (         func.asm):00247                 puls a,b,x
+                      (         func.asm):00248                 EQD $0102
+1335 10830102         (              EQD):00001                 cmpd #$0102
+1339 10260301         (              EQD):00002                 lbne fail
+                      (         func.asm):00249                 EQX $3333
+133D 8C3333           (              EQX):00001                 cmpx #$3333
+1340 102602FA         (              EQX):00002                 lbne fail
+1344 3610             (         func.asm):00250                 pshu x
+1346 3720             (         func.asm):00251                 pulu y
+                      (         func.asm):00252                 EQY $3333
+1348 108C3333         (              EQY):00001                 cmpy #$3333
+134C 102602EE         (              EQY):00002                 lbne fail
+1350 4F               (         func.asm):00253                 clra
+1351 8D0E             (         func.asm):00254                 bsr sub0
+                      (         func.asm):00255                 EQA $99
+1353 8199             (              EQA):00001                 cmpa #$99
+1355 102602E5         (              EQA):00002                 lbne fail
+1359 BD1607           (         func.asm):00256                 jsr sub1
+135C 1702A8           (         func.asm):00257                 lbsr sub1
+135F 2003             (         func.asm):00258                 bra over0
+1361 8699             (         func.asm):00259         sub0    lda #$99
+1363 39               (         func.asm):00260                 rts
+1364                  (         func.asm):00261         over0
+                      (         func.asm):00262                 TEST                    ; 20 TFR/EXG
+1364 7CFF02           (             TEST):00001                 inc testno
+1367 CC1234           (         func.asm):00263                 ldd #$1234
+136A 1F01             (         func.asm):00264                 tfr d,x
+                      (         func.asm):00265                 EQX $1234
+136C 8C1234           (              EQX):00001                 cmpx #$1234
+136F 102602CB         (              EQX):00002                 lbne fail
+1373 8E5678           (         func.asm):00266                 ldx #$5678
+1376 1E01             (         func.asm):00267                 exg d,x
+                      (         func.asm):00268                 EQD $5678
+1378 10835678         (              EQD):00001                 cmpd #$5678
+137C 102602BE         (              EQD):00002                 lbne fail
+                      (         func.asm):00269                 EQX $1234
+1380 8C1234           (              EQX):00001                 cmpx #$1234
+1383 102602B7         (              EQX):00002                 lbne fail
+1387 8642             (         func.asm):00270                 lda #$42
+1389 1F8B             (         func.asm):00271                 tfr a,dp
+138B 1FB9             (         func.asm):00272                 tfr dp,b
+                      (         func.asm):00273                 EQB $42
+138D C142             (              EQB):00001                 cmpb #$42
+138F 102602AB         (              EQB):00002                 lbne fail
+1393 4F               (         func.asm):00274                 clra
+1394 1F8B             (         func.asm):00275                 tfr a,dp
+1396 CC1234           (         func.asm):00276                 ldd #$1234
+1399 1F81             (         func.asm):00277                 tfr a,x                 ; 8 bit to 16 : $FF above A and B
+                      (         func.asm):00278                 EQX $FF12
+139B 8CFF12           (              EQX):00001                 cmpx #$FF12
+139E 1026029C         (              EQX):00002                 lbne fail
+13A2 8E1234           (         func.asm):00279                 ldx #$1234
+13A5 1F18             (         func.asm):00280                 tfr x,a                 ; 16 bit to 8 : the low byte, for A too
+                      (         func.asm):00281                 EQA $34
+13A7 8134             (              EQA):00001                 cmpa #$34
+13A9 10260291         (              EQA):00002                 lbne fail
+13AD 86AB             (         func.asm):00282                 lda #$AB
+13AF 1E81             (         func.asm):00283                 exg a,x
+                      (         func.asm):00284                 EQA $34
+13B1 8134             (              EQA):00001                 cmpa #$34
+13B3 10260287         (              EQA):00002                 lbne fail
+                      (         func.asm):00285                 EQX $FFAB
+13B7 8CFFAB           (              EQX):00001                 cmpx #$FFAB
+13BA 10260280         (              EQX):00002                 lbne fail
+13BE 1AFF             (         func.asm):00286                 orcc #$FF
+13C0 1CD5             (         func.asm):00287                 andcc #$D5
+13C2 1FA2             (         func.asm):00288                 tfr cc,y                ; CC and DP in both bytes
+                      (         func.asm):00289                 EQY $D5D5
+13C4 108CD5D5         (              EQY):00001                 cmpy #$D5D5
+13C8 10260272         (              EQY):00002                 lbne fail
+13CC CC1234           (         func.asm):00290                 ldd #$1234
+13CF 1F60             (         func.asm):00291                 fcb $1F,$60             ; TFR 6,D : no such register
+                      (         func.asm):00292                 EQD $FFFF
+13D1 1083FFFF         (              EQD):00001                 cmpd #$FFFF
+13D5 10260265         (              EQD):00002                 lbne fail
+                      (         func.asm):00293                 TEST                    ; 21 branches
+13D9 7CFF02           (             TEST):00001                 inc testno
+13DC 8601             (         func.asm):00294                 lda #1
+13DE 8102             (         func.asm):00295                 cmpa #2
+13E0 2C02             (         func.asm):00296                 bge fail1
+13E2 2D03             (         func.asm):00297                 blt br1
+13E4 160257           (         func.asm):00298         fail1   lbra fail
+13E7 8101             (         func.asm):00299         br1     cmpa #1
+13E9 26F9             (         func.asm):00300                 bne fail1
+13EB 2EF7             (         func.asm):00301                 bgt fail1
+13ED 2F02             (         func.asm):00302                 ble br2
+13EF 20F3             (         func.asm):00303                 bra fail1
+13F1 8100             (         func.asm):00304         br2     cmpa #0
+13F3 23EF             (         func.asm):00305                 bls fail1
+13F5 2202             (         func.asm):00306                 bhi br3
+13F7 20EB             (         func.asm):00307                 bra fail1
+13F9 8680             (         func.asm):00308         br3     lda #$80
+13FB 8101             (         func.asm):00309                 cmpa #1
+13FD 28E5             (         func.asm):00310                 bvc fail1
+13FF 10290003         (         func.asm):00311                 lbvs br4
+1403 160238           (         func.asm):00312                 lbra fail
+1406 10210234         (         func.asm):00313         br4     lbrn fail
+                      (         func.asm):00314         * ---------------- interrupts
+                      (         func.asm):00315                 TEST                    ; 22 SWI SWI2 SWI3
+140A 7CFF02           (             TEST):00001                 inc testno
+140D CC1234           (         func.asm):00316                 ldd #$1234
+1410 3F               (         func.asm):00317                 swi
+                      (         func.asm):00318                 EQA $55
+1411 8155             (              EQA):00001                 cmpa #$55
+1413 10260227         (              EQA):00002                 lbne fail
+                      (         func.asm):00319                 EQB $34
+1417 C134             (              EQB):00001                 cmpb #$34
+1419 10260221         (              EQB):00002                 lbne fail
+141D 103F             (         func.asm):00320                 swi2
+                      (         func.asm):00321                 EQA $56
+141F 8156             (              EQA):00001                 cmpa #$56
+1421 10260219         (              EQA):00002                 lbne fail
+1425 113F             (         func.asm):00322                 swi3
+                      (         func.asm):00323                 EQA $57
+1427 8157             (              EQA):00001                 cmpa #$57
+1429 10260211         (              EQA):00002                 lbne fail
+                      (         func.asm):00324                 TEST                    ; 23 IRQ via I/O
+142D 7CFF02           (             TEST):00001                 inc testno
+1430 7F160A           (         func.asm):00325                 clr irqcount
+1433 1CEF             (         func.asm):00326                 andcc #~CC_I
+1435 8601             (         func.asm):00327                 lda #1
+1437 B7FF10           (         func.asm):00328                 sta IRQIO
+143A 12               (         func.asm):00329                 nop
+                      (         func.asm):00330                 EQM irqcount,1
+143B 3402             (              EQM):00001                 pshs a
+143D B6160A           (              EQM):00002                 lda irqcount
+1440 8101             (              EQM):00003                 cmpa #1
+1442 102601F8         (              EQM):00004                 lbne fail
+1446 3502             (              EQM):00005                 puls a
+                      (         func.asm):00331                 TEST                    ; 24 FIRQ
+1448 7CFF02           (             TEST):00001                 inc testno
+144B 7F160A           (         func.asm):00332                 clr irqcount
+144E 1CBF             (         func.asm):00333                 andcc #~CC_F
+1450 8601             (         func.asm):00334                 lda #1
+1452 B7FF11           (         func.asm):00335                 sta FIRQIO
+1455 12               (         func.asm):00336                 nop
+                      (         func.asm):00337                 EQM irqcount,1
+1456 3402             (              EQM):00001                 pshs a
+1458 B6160A           (              EQM):00002                 lda irqcount
+145B 8101             (              EQM):00003                 cmpa #1
+145D 102601DD         (              EQM):00004                 lbne fail
+1461 3502             (              EQM):00005                 puls a
+                      (         func.asm):00338                 TEST                    ; 25 NMI and CWAI
+1463 7CFF02           (             TEST):00001                 inc testno
+1466 7F160A           (         func.asm):00339                 clr irqcount
+1469 B7FF12           (         func.asm):00340                 sta NMIIO
+146C 12               (         func.asm):00341                 nop
+                      (         func.asm):00342                 EQM irqcount,1
+146D 3402             (              EQM):00001                 pshs a
+146F B6160A           (              EQM):00002                 lda irqcount
+1472 8101             (              EQM):00003                 cmpa #1
+1474 102601C6         (              EQM):00004                 lbne fail
+1478 3502             (              EQM):00005                 puls a
+147A 1A10             (         func.asm):00343                 orcc #CC_I
+147C 8601             (         func.asm):00344                 lda #1
+147E B7FF10           (         func.asm):00345                 sta IRQIO
+1481 3CEF             (         func.asm):00346                 cwai #~CC_I
+                      (         func.asm):00347                 EQM irqcount,2
+1483 3402             (              EQM):00001                 pshs a
+1485 B6160A           (              EQM):00002                 lda irqcount
+1488 8102             (              EQM):00003                 cmpa #2
+148A 102601B0         (              EQM):00004                 lbne fail
+148E 3502             (              EQM):00005                 puls a
+                      (         func.asm):00348                 TEST                    ; 26 SYNC with masked IRQ
+1490 7CFF02           (             TEST):00001                 inc testno
+1493 1A10             (         func.asm):00349                 orcc #CC_I
+1495 8601             (         func.asm):00350                 lda #1
+1497 B7FF10           (         func.asm):00351                 sta IRQIO
+149A 13               (         func.asm):00352                 sync
+149B 7FFF10           (         func.asm):00353                 clr IRQIO
+                      (         func.asm):00354                 TEST                    ; 27 6809 negative tests: pull pc
+149E 7CFF02           (             TEST):00001                 inc testno
+14A1 8E14AB           (         func.asm):00355                 ldx #ret38
+14A4 3410             (         func.asm):00356                 pshs x
+14A6 3580             (         func.asm):00357                 puls pc
+14A8 160193           (         func.asm):00358                 lbra fail
+14AB                  (         func.asm):00359         ret38
+                      (         func.asm):00360                 TEST                    ; 28 LEA, ABX
+14AB 7CFF02           (             TEST):00001                 inc testno
+14AE 8E1000           (         func.asm):00361                 ldx #$1000
+14B1 3005             (         func.asm):00362                 leax 5,x
+                      (         func.asm):00363                 EQX $1005
+14B3 8C1005           (              EQX):00001                 cmpx #$1005
+14B6 10260184         (              EQX):00002                 lbne fail
+14BA C6FF             (         func.asm):00364                 ldb #$FF
+14BC 3A               (         func.asm):00365                 abx
+                      (         func.asm):00366                 EQX $1104
+14BD 8C1104           (              EQX):00001                 cmpx #$1104
+14C0 1026017A         (              EQX):00002                 lbne fail
+14C4 311F             (         func.asm):00367                 leay -1,x
+                      (         func.asm):00368                 EQY $1103
+14C6 108C1103         (              EQY):00001                 cmpy #$1103
+14CA 10260170         (              EQY):00002                 lbne fail
+                      (         func.asm):00369                 TEST                    ; 29DAA flags
+14CE 7CFF02           (             TEST):00001                 inc testno
+14D1 869A             (         func.asm):00370                 lda #$9A
+14D3 1CD0             (         func.asm):00371                 andcc #~(CC_H|CC_N|CC_Z|CC_V|CC_C)
+14D5 19               (         func.asm):00372                 daa                     ; $00 with C set : V = C xor bit 7
+                      (         func.asm):00373                 ECC $0F,CC_Z|CC_V|CC_C
+14D6 3403             (              ECC):00001                 pshs cc,a
+14D8 A6E4             (              ECC):00002                 lda ,s
+14DA 840F             (              ECC):00003                 anda #$0F
+14DC 8107             (              ECC):00004                 cmpa #CC_Z|CC_V|CC_C
+14DE 1026015C         (              ECC):00005                 lbne fail
+14E2 3503             (              ECC):00006                 puls cc,a
+                      (         func.asm):00374                 EQA 0
+14E4 8100             (              EQA):00001                 cmpa #0
+14E6 10260154         (              EQA):00002                 lbne fail
+14EA 8679             (         func.asm):00375                 lda #$79
+14EC 1A02             (         func.asm):00376                 orcc #CC_V
+14EE 1CDE             (         func.asm):00377                 andcc #~(CC_H|CC_C)
+14F0 19               (         func.asm):00378                 daa
+                      (         func.asm):00379                 ECC $03,0
+14F1 3403             (              ECC):00001                 pshs cc,a
+14F3 A6E4             (              ECC):00002                 lda ,s
+14F5 8403             (              ECC):00003                 anda #$03
+14F7 8100             (              ECC):00004                 cmpa #0
+14F9 10260141         (              ECC):00005                 lbne fail
+14FD 3503             (              ECC):00006                 puls cc,a
+                      (         func.asm):00380                 EQA $79
+14FF 8179             (              EQA):00001                 cmpa #$79
+1501 10260139         (              EQA):00002                 lbne fail
+                      (         func.asm):00381                 TEST                    ; 30undefined opcodes do nothing
+1505 7CFF02           (             TEST):00001                 inc testno
+1508 CC1234           (         func.asm):00382                 ldd #$1234
+150B 15               (         func.asm):00383                 fcb $15
+                      (         func.asm):00384                 EQD $1234
+150C 10831234         (              EQD):00001                 cmpd #$1234
+1510 1026012A         (              EQD):00002                 lbne fail
+                      (         func.asm):00385                 TEST                    ; 31FIRQ stacks only PC and CC, E clear
+1514 7CFF02           (             TEST):00001                 inc testno
+1517 10FF160B         (         func.asm):00386                 sts oldstack
+151B 86FF             (         func.asm):00387                 lda #$FF
+151D B7160F           (         func.asm):00388                 sta firqcc
+1520 1CBF             (         func.asm):00389                 andcc #~CC_F
+1522 8602             (         func.asm):00390                 lda #2                  ; the handler saves what it finds
+1524 B7FF11           (         func.asm):00391                 sta FIRQIO
+1527 12               (         func.asm):00392                 nop
+1528 FC160B           (         func.asm):00393                 ldd oldstack
+152B B3160D           (         func.asm):00394                 subd firqs
+                      (         func.asm):00395                 EQD 3
+152E 10830003         (              EQD):00001                 cmpd #3
+1532 10260108         (              EQD):00002                 lbne fail
+                      (         func.asm):00396                 EQM firqcc,0
+1536 3402             (              EQM):00001                 pshs a
+1538 B6160F           (              EQM):00002                 lda firqcc
+153B 8100             (              EQM):00003                 cmpa #0
+153D 102600FD         (              EQM):00004                 lbne fail
+1541 3502             (              EQM):00005                 puls a
+                      (         func.asm):00397                 TEST                    ; 32a masked FIRQ ends SYNC, and is not taken
+1543 7CFF02           (             TEST):00001                 inc testno
+1546 7F160A           (         func.asm):00398                 clr irqcount
+1549 1A50             (         func.asm):00399                 orcc #CC_F|CC_I
+154B 8601             (         func.asm):00400                 lda #1
+154D B7FF11           (         func.asm):00401                 sta FIRQIO
+1550 13               (         func.asm):00402                 sync
+                      (         func.asm):00403                 EQM irqcount,0
+1551 3402             (              EQM):00001                 pshs a
+1553 B6160A           (              EQM):00002                 lda irqcount
+1556 8100             (              EQM):00003                 cmpa #0
+1558 102600E2         (              EQM):00004                 lbne fail
+155C 3502             (              EQM):00005                 puls a
+155E 7FFF11           (         func.asm):00404                 clr FIRQIO
+                      (         func.asm):00405                 TEST                    ; 33NMI is taken with everything masked, and once
+1561 7CFF02           (             TEST):00001                 inc testno
+1564 7F160A           (         func.asm):00406                 clr irqcount
+1567 1A50             (         func.asm):00407                 orcc #CC_F|CC_I
+1569 B7FF12           (         func.asm):00408                 sta NMIIO
+156C 12               (         func.asm):00409                 nop
+156D 12               (         func.asm):00410                 nop
+                      (         func.asm):00411                 EQM irqcount,1
+156E 3402             (              EQM):00001                 pshs a
+1570 B6160A           (              EQM):00002                 lda irqcount
+1573 8101             (              EQM):00003                 cmpa #1
+1575 102600C5         (              EQM):00004                 lbne fail
+1579 3502             (              EQM):00005                 puls a
+                      (         func.asm):00412                 TEST                    ; 34FIRQ after CWAI finds everything stacked
+157B 7CFF02           (             TEST):00001                 inc testno
+157E 7F160A           (         func.asm):00413                 clr irqcount
+1581 8E4321           (         func.asm):00414                 ldx #$4321
+1584 8601             (         func.asm):00415                 lda #1
+1586 B7FF11           (         func.asm):00416                 sta FIRQIO
+1589 3CBF             (         func.asm):00417                 cwai #~CC_F
+                      (         func.asm):00418                 EQM irqcount,1
+158B 3402             (              EQM):00001                 pshs a
+158D B6160A           (              EQM):00002                 lda irqcount
+1590 8101             (              EQM):00003                 cmpa #1
+1592 102600A8         (              EQM):00004                 lbne fail
+1596 3502             (              EQM):00005                 puls a
+                      (         func.asm):00419                 EQX $4321
+1598 8C4321           (              EQX):00001                 cmpx #$4321
+159B 1026009F         (              EQX):00002                 lbne fail
+                      (         func.asm):00420                 EQM firqcc,CC_E
+159F 3402             (              EQM):00001                 pshs a
+15A1 B6160F           (              EQM):00002                 lda firqcc
+15A4 8180             (              EQM):00003                 cmpa #CC_E
+15A6 10260094         (              EQM):00004                 lbne fail
+15AA 3502             (              EQM):00005                 puls a
+                      (         func.asm):00421                 TEST                    ; 35CMPD CMPY CMPU CMPS
+15AC 7CFF02           (             TEST):00001                 inc testno
+15AF CC8000           (         func.asm):00422                 ldd #$8000
+15B2 10830001         (         func.asm):00423                 cmpd #1
+                      (         func.asm):00424                 ECC $0F,CC_V
+15B6 3403             (              ECC):00001                 pshs cc,a
+15B8 A6E4             (              ECC):00002                 lda ,s
+15BA 840F             (              ECC):00003                 anda #$0F
+15BC 8102             (              ECC):00004                 cmpa #CC_V
+15BE 1026007C         (              ECC):00005                 lbne fail
+15C2 3503             (              ECC):00006                 puls cc,a
+15C4 108E0005         (         func.asm):00425                 ldy #5
+15C8 108C0006         (         func.asm):00426                 cmpy #6
+                      (         func.asm):00427                 ECC $0F,CC_N|CC_C
+15CC 3403             (              ECC):00001                 pshs cc,a
+15CE A6E4             (              ECC):00002                 lda ,s
+15D0 840F             (              ECC):00003                 anda #$0F
+15D2 8109             (              ECC):00004                 cmpa #CC_N|CC_C
+15D4 10260066         (              ECC):00005                 lbne fail
+15D8 3503             (              ECC):00006                 puls cc,a
+15DA CE1234           (         func.asm):00428                 ldu #$1234
+15DD 11831234         (         func.asm):00429                 cmpu #$1234
+                      (         func.asm):00430                 ECC $0F,CC_Z
+15E1 3403             (              ECC):00001                 pshs cc,a
+15E3 A6E4             (              ECC):00002                 lda ,s
+15E5 840F             (              ECC):00003                 anda #$0F
+15E7 8104             (              ECC):00004                 cmpa #CC_Z
+15E9 10260051         (              ECC):00005                 lbne fail
+15ED 3503             (              ECC):00006                 puls cc,a
+15EF CE7000           (         func.asm):00431                 ldu #$7000
+15F2 118C7F00         (         func.asm):00432                 cmps #$7F00
+                      (         func.asm):00433                 ECC $0F,CC_Z
+15F6 3403             (              ECC):00001                 pshs cc,a
+15F8 A6E4             (              ECC):00002                 lda ,s
+15FA 840F             (              ECC):00003                 anda #$0F
+15FC 8104             (              ECC):00004                 cmpa #CC_Z
+15FE 1026003C         (              ECC):00005                 lbne fail
+1602 3503             (              ECC):00006                 puls cc,a
+1604 16003E           (         func.asm):00434                 lbra pass
+                      (         func.asm):00435         
+1607 8699             (         func.asm):00436         sub1    lda #$99
+1609 39               (         func.asm):00437                 rts
+                      (         func.asm):00438         
+160A 00               (         func.asm):00439         irqcount fcb 0
+160B 0000             (         func.asm):00440         oldstack fdb 0
+160D 0000             (         func.asm):00441         firqs   fdb 0
+160F 00               (         func.asm):00442         firqcc  fcb 0
+                      (         func.asm):00443         
+1610 8655             (         func.asm):00444         swih    lda #$55
+1612 2006             (         func.asm):00445                 bra swiend
+1614 8656             (         func.asm):00446         swi2h   lda #$56
+1616 2002             (         func.asm):00447                 bra swiend
+1618 8657             (         func.asm):00448         swi3h   lda #$57
+161A A761             (         func.asm):00449         swiend  sta 1,s                 ; saved A
+161C 3B               (         func.asm):00450                 rti
+                      (         func.asm):00451         
+161D 7C160A           (         func.asm):00452         irqh    inc irqcount
+1620 7FFF10           (         func.asm):00453                 clr IRQIO
+1623 3B               (         func.asm):00454                 rti
+1624 10FF160D         (         func.asm):00455         firqh   sts firqs               ; where CC and PC were stacked
+1628 3402             (         func.asm):00456                 pshs a
+162A A661             (         func.asm):00457                 lda 1,s                 ; the stacked CC's E bit
+162C 8480             (         func.asm):00458                 anda #CC_E
+162E B7160F           (         func.asm):00459                 sta firqcc
+1631 3502             (         func.asm):00460                 puls a
+1633 7C160A           (         func.asm):00461                 inc irqcount
+1636 7FFF11           (         func.asm):00462                 clr FIRQIO
+1639 3B               (         func.asm):00463                 rti
+163A 7C160A           (         func.asm):00464         nmih    inc irqcount
+163D 3B               (         func.asm):00465                 rti
+                      (         func.asm):00466         
+163E 86FF             (         func.asm):00467         fail    lda #$FF
+1640 B7FF01           (         func.asm):00468                 sta status
+1643 20FE             (         func.asm):00469                 bra *
+1645 8601             (         func.asm):00470         pass    lda #1
+1647 B7FF01           (         func.asm):00471                 sta status
+164A 20FE             (         func.asm):00472                 bra *
+                      (         func.asm):00473         
+                      (         func.asm):00474                 org $FFF0
+FFF0 163E161816141624 (         func.asm):00475                 fdb fail,swi3h,swi2h,firqh,irqh,swih,nmih,start
+     161D1610163A1000
