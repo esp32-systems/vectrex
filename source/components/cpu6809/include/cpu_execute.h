@@ -361,6 +361,7 @@ int KEEPINRAM(CPUExecute)(CPU6809STATE *cpu,int cycles) {
                             offset = (int8_t)FETCH(pc);pc++;ea = pc + offset;break;
                         case 0x0D: case 0x1D:                                       // n16,PC
                             offset = FETCH16(pc);pc += 2;ea = pc + offset;break;
+                        case 0x0F:                                                  // n : undocumented, but programs have it.
                         case 0x1F:              ea = FETCH16(pc);pc += 2;break;     // [n]
                         default:                ea = 0;break;                       // Undefined
                     }

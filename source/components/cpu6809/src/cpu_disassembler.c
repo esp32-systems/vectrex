@@ -130,7 +130,7 @@ static void _Indexed(char *out) {
             uint16_t n = _Word();
             sprintf(body,"$%04X,PCR",(uint16_t)(pointer + n));break;
         }
-        case 0x1F:              sprintf(body,"$%04X",_Word());break;                 // [n16]
+        case 0x0F: case 0x1F:   sprintf(body,"$%04X",_Word());break;                 // n16 (undocumented), and [n16]
         default:                sprintf(body,"?$%02X",pb);indirect = false;break;   // Undefined
     }
     if (indirect) sprintf(out,"[%s]",body); else strcpy(out,body);
