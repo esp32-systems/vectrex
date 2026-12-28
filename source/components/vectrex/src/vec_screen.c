@@ -17,6 +17,8 @@
 //      length, TAPS pixels across it are lit, by a table of how bright each is for where the line really is, in 16ths of a pixel, and for its slope : this
 //      is what makes the edges soft. The brighter is kept where lines cross, so the end of one and the start of the next are no brighter.
 //
+//      If any line has a colour, for the 3D Imager, the lowest two bits of the byte are which, and the rest its brightness.
+//
 //      Then the band goes to the frame buffer, but only those of its tiles, 16 x 16, that have something in them, or
 //      had last time. Most have neither.
 //

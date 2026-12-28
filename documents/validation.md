@@ -10,7 +10,7 @@ All pass : `development/tests.md` says what they check.
 
 315 files, from TOSEC's collection of April 2012. All of them are 32K or less. Every one was run for 3000 frames with buttons and both sticks pressed on the way, and none stopped the emulator.
 
-Claude looked at pictures of 187 : each different one, but not the other copies of the same, nor most of the 60 or so that are a tune and its name. There were two or three pictures of each, after buttons 1 to 4 and the stick were pressed. None was played through, and most were not seen past their first minute.
+Claude looked at pictures of 187 : each different one, but not the other copies of the same, nor 42 of the 45 that are a tune and its name. There were two or three pictures of each, after buttons 1 to 4 and the stick were pressed. None was played through, and most were not seen past their first minute.
 
 ### GCE's and Milton Bradley's own, 27
 
