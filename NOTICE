@@ -14,5 +14,5 @@ It is under the MIT License, which is in LICENSE. It has parts by others, under 
     ESP-IDF (Apache License 2.0), TinyUSB (MIT License) and Espressif's audio codec driver (Apache
     License 2.0) : the board only, and downloaded when it is built.
 
-"Vectrex" and "Coleco" are trade marks of their owners, who have nothing to do with this. The console's ROM
+"Vectrex" is a trade mark of its owner, who has nothing to do with this. The console's ROM
 isn't included, nor any games.

@@ -136,9 +136,9 @@ static uint8_t *_Physical(uint32_t a) { return (a < (cartridge.hasBanks ? 0x1000
 static void _Describe(int line,char *buffer,int size) {
     int x,y;
     BEAMGetPosition(&x,&y);
-    if (line == 0) snprintf(buffer,size,"BEAM  \t%4d,%4d     \tT1    \t%04X  \tACR PCR \t%02X %02X  \tpicture \t%u",x,y,(MCHPeek(0xD005) << 8) | MCHPeek(0xD004),
+    if (line == 0) snprintf(buffer,size,"BEAM \t%4d,%4d       \tT1    \t%04X  \tACR PCR \t%02X %02X  \tpicture \t%u",x,y,(MCHPeek(0xD005) << 8) | MCHPeek(0xD004),
                             via6522.acr,via6522.pcr,(unsigned)BEAMFinished());
-    else snprintf(buffer,size,"PORTS \t%02X %02X          \tT2    \t%04X  \tIFR IER \t%02X %02X  \tstick   \t%d,%d",VIAGetPortOutputs(&via6522,VIA_PORT_A,via6522.last),
+    else snprintf(buffer,size,"PORTS\t %02X %02X          \tT2    \t%04X  \tIFR IER \t%02X %02X  \tstick   \t%d,%d",VIAGetPortOutputs(&via6522,VIA_PORT_A,via6522.last),
                   VIAGetPortOutputs(&via6522,VIA_PORT_B,via6522.last),(MCHPeek(0xD009) << 8) | MCHPeek(0xD008),via6522.ifr,via6522.ier,PADStick(0),PADStick(1));
 }
 static const DBGMACHINE debugged = { { &cpu6809,NULL },{ "6809",NULL },_Pointer,_Physical,_Describe,MCHExecute,MCHReset,CTLUpdate };

@@ -4,7 +4,7 @@
 #
 #       Name :      machine.py
 #       Purpose :   What belongs to the Vectrex in control.py.
-#       Date :      27th December 2026
+#       Date :      28th December 2026
 #       Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
 #
 # *******************************************************************************************
@@ -22,21 +22,18 @@ NAME = "the Vectrex"
 GREETING = "VECTREXCONTROL"
 ROMS = "vectrex"
 HAS = "try turbo sound network profile load joy regs"
-CPU = "The Z80"
-REGISTERS = [ "AF","BC","DE","HL","IX","IY","SP","PC","AF'","BC'","DE'","HL'","I","R","IM","IFF" ]
-FLAGS = ("AF","SZYHXPNC")
-JOYSTICK = { "up":1,"right":2,"down":4,"left":8,"fire":16,"fire2":32,"purple":64,"blue":128 }
-JOYSTICK.update({ str(n):0x100 << n for n in range(10) })
-JOYSTICK.update({ "star":0x100 << 10,"hash":0x100 << 11 })
-PLAYERS = { "p1":"0","p2":"1" }                                                 # (1 and 2 are keys of the keypad.)
-MEMORIES = { "vram":("PEEKVRAM","POKEVRAM","the video chip's 16K") }
+CPU = "The 6809"
+FRAME_RATE = 50                                                                 # What frames are here : 30000 cycles
+REGISTERS = [ "A","B","X","Y","U","S","PC","DP","CC" ]
+FLAGS = ("CC","EFHINZVC")
+JOYSTICK = { "up":1,"right":2,"down":4,"left":8,"b1":16,"b2":32,"b3":64,"b4":128 }
 START_DIRECTORY = "/vectrex"
-RATES = [ "60","50" ]
+VIA = "ORB ORA DDRB DDRA T1C-L T1C-H T1L-L T1L-H T2C-L T2C-H SR ACR PCR IFR IER ORA'".split()
 
 @Command("cart [name | -]","what cartridge is in, or change it","media",(0,1))
 def Cart(link,storage,words,args):
-    banks,name = (link.Command("CART",*[ Given(w) for w in words ],timeout = 60) + " ").split(" ")[:2]
-    ShowIn("cartridge",Text(name) + (", a MegaCart of {0} banks".format(int(banks,16)) if banks != "0" else "") if name else "")
+    size,name = (link.Command("CART",*[ Given(w) for w in words ],timeout = 60) + " ").split(" ")[:2]
+    ShowIn("cartridge",Text(name) + ", {0} bytes".format(int(size,16)) if name else "")
 
 @Command("start <file>","put in a cartridge that is on the storage, and start it","media",(1,1))
 def Start(link,storage,words,args):
@@ -47,18 +44,36 @@ def Reset(link,storage,words,args):
     if words not in ([],[ "button" ]): raise ControlError("usage : reset [button]")
     link.Command("RESET",*([ "1" ] if words else []))
 
-@Command("rate [60 | 50]","show or set the frames in a second : American, or European",words = (0,1))
-def Rate(link,storage,words,args):
-    if words and words[0] not in RATES: raise ControlError("usage : rate [60 | 50]")
-    print(RATES[int(link.Command("HZ50",*[ str(RATES.index(w)) for w in words ]),16)] + "Hz")
+@Command("rom [0 | 1]","show or set the console's ROM : 0 the American, 1 the international",words = (0,1))
+def Rom(link,storage,words,args):
+    print([ "American","international" ][int(link.Command("ROM",*words),16)])
 
-@Command("spin [p1 | p2] <steps>","turn a controller's spinner, or the ball : -40 to 40, right is more","input",(1,2))
-def Spin(link,storage,words,args):
-    player = PLAYERS[words[0]] if words[0] in PLAYERS else "0"
-    steps = int(words[-1])
-    link.Command("SPIN",player,"{0:X}".format(abs(steps)),"1" if steps < 0 else "0")
+@Command("stick [player] <x> <y> [seconds]","hold a stick anywhere : -128 to 127, right and up are more","input",(2,4))
+def Stick(link,storage,words,args):
+    player = "0"
+    if len(words) > 2 and words[0] in PLAYERS: player,words = PLAYERS[words[0]],words[1:]
+    x,y = [ int(w) & 0xFF for w in words[:2] ]
+    link.Command("STICK",player,"{0:02X}{1:02X}".format(x,y))
+    time.sleep(float(words[2]) if len(words) > 2 else 0.5)
+    link.Command("STICK",player,"0")
 
-@Command("video","the video chip's registers, status and address","memory")
-def Video(link,storage,words,args):
-    values = link.Command("VREGS").split()
-    print("registers {0}, status {1}, address {2}".format(" ".join(values[:8]),*values[8:]))
+@Command("chips","the 6522's registers, and the sound chip's","memory")
+def Chips(link,storage,words,args):
+    values = link.Command("CHIPS").split()
+    print("6522   " + "  ".join("{0} {1}".format(n,v) for n,v in zip(VIA,values)))
+    print("8912   " + " ".join(values[16:]))
+
+@Command("lines [file]","the lines of the last picture, in 16ths of a pixel : x y x y brightness colour","memory",(0,1))
+def Lines(link,storage,words,args):
+    link.Command("PAUSE")
+    lines,count = [],1
+    while len(lines) < count:
+        reply = link.Command("LINES","{0:X}".format(len(lines))).split()
+        if len(reply) < 2: break
+        count = int(reply[0],16)
+        lines += [ r.replace(","," ") for r in reply[1:] ]
+    link.Command("RESUME")
+    if words:
+        with open(words[0],"w") as f: f.write("\n".join(lines) + "\n")
+        print("{0} lines".format(len(lines)))
+    else: print("\n".join(lines))

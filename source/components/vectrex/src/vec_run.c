@@ -22,6 +22,7 @@
 #define LATE_US         (40000)                                                     // and when late, this often
 
 static int wanted = 1;
+static bool drawNext = false;
 static bool paused = false,isTurbo = false;
 static uint32_t framesLeft = 0;                                                     // Paused, but run these first
 static uint64_t startTime = 0;                                                      // The next is due at the start,
@@ -68,7 +69,7 @@ void MCHPause(bool on) { paused = on;framesLeft = 0;_StartAgain(); }
 bool MCHIsPaused(void) { return paused; }
 void MCHRunFrames(uint32_t frames) { MCHPause(true);framesLeft = frames; }
 uint32_t MCHFramesLeft(void) { return framesLeft; }
-void MCHDrawNextFrame(void) { SCRRedraw(); }
+void MCHDrawNextFrame(void) { drawNext = true; }
 MCHSTATISTICS *KEEPINRAM(MCHGetStatistics)(void) { return &statistics; }
 
 /**
@@ -76,6 +77,13 @@ MCHSTATISTICS *KEEPINRAM(MCHGetStatistics)(void) { return &statistics; }
  */
 bool MCHUpdate(void) {
     static uint64_t lastDrawn = 0;
+    if (drawNext) {                                                                 // (Not when it was asked for, as the menu may be there.)
+        drawNext = false;
+        #ifdef CPU_DEBUGGER
+        if (!DBGIsShowing())
+        #endif
+        SCRRedraw();
+    }
     if (paused && framesLeft == 0) return false;
     const uint64_t now = COMClockMicroseconds();
     const uint32_t frameTime = MCH_FRAME_US;
