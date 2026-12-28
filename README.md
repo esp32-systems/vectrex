@@ -1,8 +1,8 @@
 # Vectrex
 
-An emulator of Coleco's Vectrex, of 1982, for the Olimex ESP32-P4-PC board and the PC.
+An emulator of the Vectrex, GCE's and Milton Bradley's console of 1982 with its own screen that draws lines, for the Olimex ESP32-P4-PC board and the PC.
 
-It runs cartridges up to 32K, and MegaCarts, at 60Hz or 50Hz. It has both controllers with their keypads, the Super Action Controller's buttons and spinner, the steering wheel and the Roller Controller, on gamepads, the keyboard and the mouse. **It needs the console's ROM**, which isn't here, and comes with no games : [about them](documents/roms.md).
+It plays Mine Storm, which is in its ROM, and cartridges, with two controllers on gamepads or the keyboard. Lines fade and glow a little, as they did. **It needs the console's ROM**, which isn't here, and comes with no games : [about them](documents/roms.md).
 
 | | |
 | --- | --- |

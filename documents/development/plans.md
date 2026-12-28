@@ -28,7 +28,7 @@ There are no pixels in a Vectrex. Its program moves a beam by setting voltages, 
 3. The band is in tiles, 16 x 16. Only tiles that have something in them, or had in the last picture, are turned to colours and written to the frame buffer. Most of the screen is black, and costs nothing.
 4. It isn't waited for. If a list is finished before the last is drawn, it is only remembered.
 
-It is 580 x 720 of the display's 1280 x 720, upright, in the middle.
+It is 576 x 720 of the display's 1280 x 720, upright, in the middle.
 
 ### What it should cost on the board
 
@@ -46,21 +46,23 @@ These are sums, not measurements. The board's cores run at 360MHz.
 
 The 6809 at 1.5MHz should take about 15% of core 0, from the CoCo's.
 
-What they assume : that writing to PSRAM through the cache keeps up while the display reads it (the other emulators do), and that the band and its tables fit in internal RAM (about 14K).
+Of the 315 cartridges tried, a picture had 161 lines or fewer in half, 608 in nine tenths, and 1843 in the most.
+
+What they assume : that writing to PSRAM through the cache keeps up while the display reads it (the other emulators do), and that the band and its tables fit in internal RAM (about 20K).
 
 ## Phases
 
-- [ ] The framework, copied and renamed. `testdisplay` builds
-- [ ] The 6809, tested, with the time of each access right
-- [ ] Memory, the 6522, the beam and the picture : **done when** the title shows
-- [ ] Joystick and buttons : **done when** Mine Storm can be played
-- [ ] Sound
-- [ ] Cartridges, and the menu with their list
-- [ ] Settings, debugger, `control.py`, the second joystick
-- [ ] Tests
-- [ ] A good number of cartridges, their pictures looked at
-- [ ] It compiles for the board
-- [ ] The documents
+- [x] The framework, copied and renamed. `testdisplay` builds
+- [x] The 6809, tested, with the time of each access right
+- [x] Memory, the 6522, the beam and the picture : **done when** the title shows
+- [x] Joystick and buttons : **done when** Mine Storm can be played
+- [x] Sound
+- [x] Cartridges, and the menu with their list
+- [x] Settings, debugger, `control.py`, the second joystick
+- [x] Tests
+- [x] A good number of cartridges, their pictures looked at
+- [x] It compiles for the board
+- [x] The documents
 - [ ] The light pen
 - [ ] The 3D Imager
 
