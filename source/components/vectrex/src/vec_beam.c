@@ -67,6 +67,7 @@ static BEAMPICTURE pictures[BEAM_PICTURES];
 static uint32_t finished = 0;                                                       // Ever. The one being made is this one
 static BEAMPICTURE *picture = &pictures[0];
 static int64_t began = 0;                                                           // When it was
+static int64_t said = 0;                                                            // When the program last started timer 2
 static bool saysWhen = false;                                                       // The program says when each begins
 static uint16_t gains[SPEEDS];                                                      // Of 256
 static struct { int x,y,dx,dy,brightness;int64_t cycles; } last;                    // The last one's end, so it can go on
@@ -156,9 +157,11 @@ static void KEEPINRAM(_Finish)(int64_t now,bool isPart) {
 
 void KEEPINRAM(BEAMNewPicture)(int64_t now) {
     BEAMRun(now);
-    if (now - began < SHORTEST) return;                                             // (The timer is for something else, or it is being set up.)
-    saysWhen = true;
-    _Finish(now,false);
+    const bool isSo = now - said >= SHORTEST;                                       // (Or the timer is for something else, or it is being set up.)
+    said = now;
+    if (!isSo) return;
+    saysWhen = true;                                                                // If one was cut by time just before this, it goes on into the next.
+    if (now - began >= SHORTEST) _Finish(now,false);
 }
 
 void KEEPINRAM(BEAMSetColour)(int c) { colour = c;last.brightness = 0; }
@@ -253,7 +256,7 @@ void KEEPINRAM(BEAMLight)(int64_t now,bool on) { _Do(now);isLit = on; }
 void BEAMGetPosition(int *px,int *py) { *px = ACROSS(x) / BEAM_UNIT;*py = DOWN(y) / BEAM_UNIT; }
 
 void BEAMReset(int64_t now) {
-    in = out = 0;time = began = now;
+    in = out = 0;time = began = said = now;
     x = y = inX = inY = offset = brightness = 0;
     isRamp = isLit = isZero = saysWhen = false;
     colour = BEAM_WHITE;
