@@ -23,6 +23,7 @@ For whoever picks this up. Read it first, then `plans.md`.
 - The 6809's time inside an instruction matters : `cpu->remaining` has to be right at each access, or lines are the wrong length and don't meet.
 - The ROM's `F192` waits for timer 2, so that is where a picture begins. A cartridge can use timer 2 for something else.
 - Mine Storm's random numbers never change if `C87E` and `C87F` are both 0. The ROM never sets them.
+- The 3-D games show nothing until about frame 1000, and nothing at all if player 2's button 4 is held.
 - MAME's snapshots often have half a picture.
 - The drawing has a task of its own on the board, and none on the PC. A fault between them only shows on the board.
 - `BEAMGet()` counts pictures from the beginning, and only the last 8 are there.

@@ -4,15 +4,19 @@ Options :
   -rom <n>         0 the American console's ROM (the usual one), 1 the international
   -fade <n>        how long lines stay : 0 not at all, 1 short, 2 usual, 3 long
   -glow <n>        0 sharp lines, 1 slight glow, 2 strong
+  -imager <n>      the 3-D games : 0 one eye's, in colour, 1 both, 2 for red and cyan glasses
   -turbo           as fast as it can go
   -speed <n>       run at n times the speed, 1-16 ; 0 is flat out
   -frames <n>      run for n frames, of 30000 cycles (a 50th of a second), then close
   -press <text>    hold the controllers' buttons : "60:4 70:- 100:r4/l1" is button 4 at frame 60, nothing at 70, then
                    right and button 4, with left and 1 on the second. The letters are u r d l, and 1 to 4
+  -pen <x>,<y>     hold the light pen there, in pixels of the 576 x 720
   -screenshot <f>  save the display (a PPM file) when it closes
   -dump <f>        save the 64K that the 6809 sees when it closes
   -lines <f>       save the last picture's lines, as text
   -samples <f>     save the sound : 16 bit samples, two channels, 48000Hz
+
+The mouse is the light pen, while its left button is down.
 
 Print Screen is the menu, and Scroll Lock the debugger. Ctrl-Escape turns it off and on, Ctrl-F1 is its reset
 button and Ctrl-F12 turbo.

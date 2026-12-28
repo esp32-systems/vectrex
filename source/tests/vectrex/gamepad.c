@@ -2,7 +2,7 @@
 // *******************************************************************************************
 //
 //      Name :      gamepad.c
-//      Purpose :   Check what gamepads do (input.c), without having any
+//      Purpose :   Check what gamepads and the mouse do (input.c), without having any
 //      Date :      28th December 2026
 //      Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
 //
@@ -25,6 +25,12 @@ HIDGAMEPAD *HIDReadGamepad(uint32_t n) { return (int)n == which ? &pad : NULL; }
 void PADSetGamepad(int n,int dx,int dy,uint32_t buttons) { x[n] = dx;y[n] = dy;held[n] = buttons; }
 void PADHold(int n,int dx,int dy,uint32_t buttons) { }
 MCHSTATISTICS *MCHGetStatistics(void) { return &statistics; }
+static int penX = 0,penY = 0,moved = 0,left = 0,penIs = 0;
+void BEAMPen(bool on,int px,int py,int64_t now) { penIs = on;penX = px;penY = py; }
+int64_t MCHNow(void) { return 0; }
+bool HIDGetMouseMovement(int32_t *px,int32_t *py) { *px = moved;*py = -moved;return true; }
+void HIDGetMouseStatus(int32_t *px,int32_t *py,int32_t *b) { *b = left; }
+bool HIDGetPointer(int *px,int *py) { return false; }
 void MCHPower(void) { }
 void MCHReset(void) { }
 void MCHSetTurbo(int on) { }
@@ -48,6 +54,8 @@ int main(void) {
         _Hold(0,0,0,8,-8);_Check("Near the middle is the middle",x[which] | y[which],0);
         _Check("The other has nothing",x[!which] | y[!which] | (int)held[!which],0);
     }
-    printf(wrong == 0 ? "The gamepads are right\n" : "%d are wrong\n",wrong);
+    moved = 50;INPUpdate();_Check("The mouse moves the pen",penX * 1000 + penY,338310);_Check("which isn't on the glass",penIs,0);
+    left = 1;moved = 900;INPUpdate();_Check("It stops at the edges",penX * 1000 + penY,575000);_Check("and its button puts it there",penIs,1);
+    printf(wrong == 0 ? "The gamepads and mouse are right\n" : "%d are wrong\n",wrong);
     return wrong != 0;
 }

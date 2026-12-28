@@ -53,6 +53,7 @@
 #define RAM_SIZE        (0x400)
 #define NOTHING_THERE   (0x01)                                                      // What nothing reads as. See limits.md
 #define IS_VIA(a)       (((a) & 0xF000) == 0xD000)
+#define PEN_CYCLES      (50)
 #define CARTRIDGE_BANK  (0x8000)
 
 #define PB_DISABLED     (0x01)
@@ -96,9 +97,10 @@ static void KEEPINRAM(_Sound)(int what,uint8_t data,int64_t now) {
     if (what == SOUND_WRITE) {
         ayRegisters[aySelected] = data & AYMask(aySelected);
         if (aySelected < 14) AUDWrite(aySelected,data,now);
+        if (aySelected == 7 || aySelected == 14) IMGMotor(now,(via6522.ier & 2) && (ayRegisters[7] & 0x40) && !(ayRegisters[14] & 0x40));
     }
     uint8_t drives = 0xFF;                                                          // What it puts on port A
-    if (what == SOUND_READ) drives = (aySelected == 14 && !(ayRegisters[7] & 0x40)) ? PADButtons() : ayRegisters[aySelected];
+    if (what == SOUND_READ) drives = (aySelected == 14 && !(ayRegisters[7] & 0x40)) ? PADButtons() & (IMGIsHole() ? 0x7F : 0xFF) : ayRegisters[aySelected];
     VIASetPortInputs(&via6522,VIA_PORT_A,drives,now);
 }
 
@@ -156,6 +158,7 @@ static uint8_t KEEPINRAM(_ReadVIA)(uint16_t address) {
         VIASetPortInputs(&via6522,VIA_PORT_B,in,now);
     }
     if ((reg == VIA_ORA || reg == VIA_ORA_NH) && PB_SOUND(pins.b) == SOUND_READ) _Sound(SOUND_READ,0,now);
+    if (reg == VIA_IFR && BEAMIsPen()) BEAMRun(now);                                // (It may have been seen since.)
     const uint8_t data = VIARead(&via6522,reg,now);
     if (reg == VIA_SR || reg == VIA_ORA || reg == VIA_ORB) { _Pins(now);MCHBreakRun(); } // (Only the shift register's matters to the beam.)
     else if (via6522.ier & 0x7F) MCHBreakRun();
@@ -182,6 +185,15 @@ static void KEEPINRAM(_WriteVIA)(uint16_t address,uint8_t data) {
  * @brief      The 6809, for some cycles or a few more. It stops sooner for an interrupt.
  */
 int KEEPINRAM(MCHExecute)(int cycles) {
+    if (IMGNext() != IMG_NEVER || BEAMIsPen()) _Follow(clockNow);                       // (They move the beam on, so all before then has to have been done.)
+    IMGRun(clockNow);
+    VIASetControlLine(&via6522,VIA_CA1,(PADButtons() & 0x80) && !IMGIsHole(),clockNow);
+    const int turns = IMGNext();
+    if (turns < cycles) cycles = turns;
+    if (BEAMIsPen()) {                                                              // (Its interrupt is this late at most.)
+        BEAMRun(clockNow);
+        if (cycles > PEN_CYCLES) cycles = PEN_CYCLES;
+    }
     const uint32_t next = VIACyclesToInterrupt(&via6522,clockNow);
     CPUSetIRQ(&cpu6809,next == 0);
     if (next != 0 && next < (uint32_t)cycles) cycles = next;
@@ -207,6 +219,7 @@ static void _Map(int from,int to,const uint8_t *data) {
 
 void MCHBank(void) {
     _Map(0,CARTRIDGE_BANK,cartridge.data + ((cartridge.hasBanks && (pins.b & PB_BANK)) ? CARTRIDGE_BANK : 0));
+    for (int a = CAR_RAM;a < CAR_RAM + CAR_RAM_SIZE;a += PAGE_SIZE) writePage[a >> PAGE_BITS] = cartridge.hasRAM ? readPage[a >> PAGE_BITS] : lost;
 }
 
 uint8_t *MCHPointer(uint16_t a) { return (IS_VIA(a) || readPage[a >> PAGE_BITS] == nothing) ? NULL : &CPU_FETCH(NULL,a); }
@@ -255,7 +268,7 @@ void MCHReset(void) {
     memset(ayRegisters,0,sizeof(ayRegisters));aySelected = 0;
     VIAReset(&via6522,clockNow);
     VIASetPortInputs(&via6522,VIA_PORT_B,0xFF,clockNow);
-    BEAMReset(clockNow);AUDReset(clockNow);PADReset();
+    IMGReset(clockNow);BEAMReset(clockNow);AUDReset(clockNow);PADReset();
     memset(&pins,0,sizeof(pins));pins.b = PB_STILL | PB_DISABLED | PB_BANK;
     _Pins(clockNow);
     MCHBank();
@@ -286,7 +299,6 @@ void KEEPINRAM(MCHRunFrame)(bool draw) {
     SCRAllow(draw);
     PADUpdate();
     CPUSetFIRQ(&cpu6809,!(PADButtons() & 0x08));                                    // The first player's button 4
-    VIASetControlLine(&via6522,VIA_CA1,(PADButtons() & 0x80) != 0,clockNow);        // and the second's
     const int64_t from = clockNow;
     end += MCH_FRAME;
     if (end < clockNow || end > clockNow + MCH_FRAME) end = clockNow + MCH_FRAME;

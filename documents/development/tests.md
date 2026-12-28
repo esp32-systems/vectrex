@@ -4,12 +4,13 @@
 
 - Memory : the RAM and the 6522 in each place, that ROM can't be written, and timer 2 against the 6809's cycles.
 - The beam : how long lines are, which way they go, the offset, brightness, moving while it is off, and the shift register's dashes to the cycle.
+- The light pen, near a line and away from it, and the 3D Imager's wheel and colours.
 - The picture : a line's middle and edges, one at 45 degrees, and the fade.
 - The sound : each voice's pitch, all three at their loudest, and the DAC.
 - Every button and direction of both controllers, the FIRQ and CA1.
-- Files : small ones repeated, 64K in two halves, `.zip`, each kind of name, and rubbish.
+- Files : small ones repeated, 64K in two halves, `.zip`, each kind of name, Animaction's RAM, and rubbish.
 
-`gamepad.c` checks gamepads, without one.
+`gamepad.c` checks gamepads and the mouse, without them.
 
 `make -C source/components/cpu6809/test` checks the 6809 : what instructions do, the cycles of 1607 against `lwasm`'s, the cycle that each access is in, interrupts, and the disassembler.
 

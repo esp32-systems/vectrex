@@ -63,8 +63,8 @@ What they assume : that writing to PSRAM through the cache keeps up while the di
 - [x] A good number of cartridges, their pictures looked at
 - [x] It compiles for the board
 - [x] The documents
-- [ ] The light pen
-- [ ] The 3D Imager
+- [x] The light pen
+- [x] The 3D Imager
 
 ## What is reused
 

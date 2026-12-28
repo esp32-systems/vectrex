@@ -7,6 +7,7 @@
 | `vec_machine.c` `MCH` | Memory, the 6522's pins, and running the 6809, which is included here so that its memory is quick |
 | `vec_beam.c` `BEAM` | Where the beam goes, as lists of lines |
 | `vec_screen.c` `SCR` | The lists to the display. On the board the other core does it |
+| `vec_imager.c` `IMG` | The 3D Imager's wheel, and the colour of the lines |
 | `vec_run.c` `MCH` | When to run a frame, speed, turbo, pausing, statistics |
 | `vec_cartridge.c` `CAR` | Files and ZIPs |
 | `vec_pads.c` `PAD` | The controllers |
@@ -32,8 +33,16 @@ Lines are in 16ths of a pixel. 33000 by 41000 of the DAC multiplied by cycles is
 
 There are 8 lists of up to 6000 lines, in a ring. Core 1 draws the newest three. If it is so late that the next would be written over one of them, that next one is lost.
 
+## The light pen and the 3D Imager
+
+Both pull CA1 to 0. For the pen, `vec_beam.c` works out if a lit line went near it, and when. That is done when the program reads the 6522's flags, or 50 cycles later.
+
+The wheel turns as the game drives its motor, and the 6809 stops at each of its edges : the hole, the two eyes, and where the colours change. Then lines have that colour, or aren't kept if they are for the eye that isn't shown. It only turns for a program that sends the motor pulses and allows CA1's interrupt.
+
+**Before anything moves the beam on, `_Follow()` has to have been called for that time**, or what the shift register did is lost.
+
 ## The picture
 
 `vec_screen.c` draws 45 bands of 16 lines, each in internal RAM, a byte for a pixel, then copies those of its 16 x 16 tiles that aren't black, or weren't. `../development/plans.md` has why, and what it should cost.
 
-The brightness across a line is in a table, for 16 places in a pixel and 8 slopes. Where two lines are on the same pixel the brighter stays.
+The brightness across a line is in a table, for 16 places in a pixel and 8 slopes. Where two lines are on the same pixel the brighter stays. If any line has a colour, the lowest two bits of each byte are the colour, and six are its brightness.

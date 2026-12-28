@@ -2,7 +2,7 @@
 
 An emulator of the Vectrex, GCE's and Milton Bradley's console of 1982 with its own screen that draws lines, for the Olimex ESP32-P4-PC board and the PC.
 
-It plays Mine Storm, which is in its ROM, and cartridges, with two controllers on gamepads or the keyboard. Lines fade and glow a little, as they did. **It needs the console's ROM**, which isn't here, and comes with no games : [about them](documents/roms.md).
+It plays Mine Storm, which is in its ROM, and cartridges, with two controllers on gamepads or the keyboard, the light pen on the mouse, and the 3D Imager. Lines fade and glow a little, as they did. **It needs the console's ROM**, which isn't here, and comes with no games : [about them](documents/roms.md).
 
 | | |
 | --- | --- |

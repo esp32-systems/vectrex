@@ -133,6 +133,8 @@ static void _Keys(char *buffer,int size) { snprintf(buffer,size,"%s",PADKeysName
 static void _ChangeKeys(int direction) { PADSetKeys((PADGetKeys() + direction + PAD_LAYOUTS) % PAD_LAYOUTS); }
 static void _Fade(char *buffer,int size) { snprintf(buffer,size,"%s",SCRFadeName(SCRGetFade())); }
 static void _ChangeFade(int direction) { SCRSetFade((SCRGetFade() + direction + SCR_FADES) % SCR_FADES); }
+static void _Imager(char *buffer,int size) { snprintf(buffer,size,"%s",IMGViewName(IMGGetView())); }
+static void _ChangeImager(int direction) { IMGSetView((IMGGetView() + direction + IMG_VIEWS) % IMG_VIEWS); }
 static void _Glow(char *buffer,int size) { snprintf(buffer,size,"%s",SCRGlowName(SCRGetGlow())); }
 static void _ChangeGlow(int direction) { SCRSetGlow((SCRGetGlow() + direction + SCR_GLOWS) % SCR_GLOWS); }
 
@@ -148,6 +150,7 @@ static const ITEM items[] = {
     { "Console's ROM",_ROM,_ChangeROM,NULL },
     { "Fade",_Fade,_ChangeFade,NULL },
     { "Lines",_Glow,_ChangeGlow,NULL },
+    { "3D Imager",_Imager,_ChangeImager,NULL },
     { NULL,NULL,NULL,NULL },
     { "Keys",_Keys,_ChangeKeys,NULL },
     { NULL,NULL,NULL,NULL },

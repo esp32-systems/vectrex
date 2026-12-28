@@ -19,6 +19,9 @@
 //      second half is what starts. 48K is one with its first half repeated.
 //
 
+//      Animaction has 2K of RAM as well, after its 8K. Nothing in its file says so, so it is known by its name.
+//
+
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
@@ -93,6 +96,8 @@ bool CARInsertData(const char *name,const uint8_t *data,int size) {
     CARTRIDGE c = { .isIn = true };
     if (size <= 0 || size > MOST_FILE + SLACK) return _Fails("It isn't the size of a cartridge");
     c.check = _Check(data,size);
+    c.hasRAM = size > 32 && size <= CAR_RAM && memcmp(data + 17,"ANIMACTION",10) == 0;
+    c.isMineStorm3D = size > 32 && memcmp(data + 17,"3D MINE STORM",13) == 0;
     if (size > MOST_FILE) size = MOST_FILE;
     if (size > ORDINARY && size <= ORDINARY + SLACK) size = ORDINARY;
     c.size = size;c.hasBanks = size > ORDINARY;

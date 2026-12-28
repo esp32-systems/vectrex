@@ -76,7 +76,7 @@ typedef struct {
     bool isPart;                                                                    // It was cut off by time, so the last is as much of it
     BEAMLINE *lines;
 } BEAMPICTURE;
-enum { BEAM_WHITE,BEAM_RED,BEAM_GREEN,BEAM_BLUE,BEAM_COLOURS };                     // White but for the 3D Imager
+enum { BEAM_WHITE,BEAM_RED,BEAM_GREEN,BEAM_BLUE,BEAM_CYAN,BEAM_NOTHING };           // White but for the 3D Imager. Nothing isn't drawn
 bool BEAMInitialise(void);
 void BEAMReset(int64_t now);
 void BEAMMove(int64_t now,bool isRamp);                                             // The integrators run, or hold
@@ -91,6 +91,8 @@ void BEAMNewPicture(int64_t now);                                               
 void BEAMSetColour(int colour);                                                     // Of what is drawn from now
 uint32_t BEAMFinished(void);                                                        // How many pictures ever
 const BEAMPICTURE *BEAMGet(uint32_t n);                                             // Of those, one of the last few
+void BEAMPen(bool on,int x,int y,int64_t now);                                      // The light pen is there, in pixels, on the glass or not. x < 0 leaves it
+bool BEAMIsPen(void);                                                               // It is on the glass
 void BEAMGetPosition(int *x,int *y);                                                // Now, in pixels
 //      vec_screen.c
 #define SCR_WIDTH       (576)                                                       // Of the display
@@ -104,6 +106,7 @@ bool SCRReady(void);                                                            
 bool SCRIsUsing(uint32_t n);                                                        // It is drawing the list that would have this one's place
 void SCRFlush(void);                                                                // Wait until it isn't
 void SCRRedraw(void);                                                               // All of it, now
+void SCRNewColours(void);                                                           // The Imager's view has changed
 void SCRSetFade(int fade);
 int SCRGetFade(void);
 const char *SCRFadeName(int fade);
@@ -111,12 +114,16 @@ void SCRSetGlow(int glow);
 int SCRGetGlow(void);
 const char *SCRGlowName(int glow);
 //      vec_cartridge.c
+#define CAR_RAM         (0x2000)
+#define CAR_RAM_SIZE    (0x800)
 typedef struct {
     bool isIn;
     const uint8_t *data;                                                            // 32K, or 64K
     int size;                                                                       // Of its file
     bool hasBanks;                                                                  // 64K : PB6 chooses which half
     uint32_t check;                                                                 // CRC-32 of its file
+    bool hasRAM;                                                                    // CAR_RAM_SIZE of it at CAR_RAM
+    bool isMineStorm3D;                                                             // Its Imager had another wheel
 } CARTRIDGE;
 extern CARTRIDGE cartridge;
 bool CARInitialise(void);
@@ -124,6 +131,19 @@ bool CARInsert(const char *name);                                               
 bool CARInsertData(const char *name,const uint8_t *data,int size);
 const char *CARWhere(void);                                                         // Its name, or ""
 const char *CARProblem(void);                                                       // Why it couldn't be
+//      vec_imager.c
+#define IMG_VIEWS       (3)                                                         // One eye, both, or for red and cyan glasses
+#define IMG_NEVER       (0x7FFFFFFF)
+void IMGReset(int64_t now);
+void IMGRun(int64_t now);                                                           // Turn the wheel as far as this
+void IMGMotor(int64_t now,bool drives);
+int IMGNext(void);                                                                  // Cycles until it changes something, or IMG_NEVER
+bool IMGIsHole(void);                                                               // The hole is there now
+bool IMGIsTurning(void);
+int IMGSpeed(void);                                                                 // Turns in 100 seconds
+void IMGSetView(int view);
+int IMGGetView(void);
+const char *IMGViewName(int view);
 //      vec_run.c
 bool MCHUpdate(void);                                                               // Run a frame, if it is time for one
 void MCHSetSpeed(int times);                                                        // 0 is flat out

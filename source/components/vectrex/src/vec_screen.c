@@ -77,7 +77,8 @@ static uint8_t taps[SLOPES][PHASES][TAPS];
 static DRAWING *drawing;                                                            // Those in this band
 static uint16_t first[LISTS][BANDS];                                                // Those that start in each
 static uint64_t shown[BANDS];                                                       // The tiles that aren't black
-static uint32_t colours[BEAM_COLOURS][256];
+static uint32_t colours[2][256];                                                    // White, or if any line isn't, a colour in the lowest two bits
+static uint8_t mask = 0xFF;                                                         // Of the brightness, that is what is left of it
 
 static void *_Allocate(int size) {
     #ifdef RUNTIME
@@ -104,10 +105,13 @@ static void _MakeLook(void) {
 }
 
 static void _MakeColours(void) {
-    static const float tints[BEAM_COLOURS][3] = { { 0.88f,0.95f,1.0f },{ 1.0f,0.15f,0.12f },{ 0.15f,1.0f,0.2f },{ 0.3f,0.4f,1.0f } };
-    for (int c = 0;c < BEAM_COLOURS;c++) for (int i = 0;i < 256;i++) {
-        const float v = powf(i / 255.0f,0.8f) * 255.0f;                             // (The display's own curve does the rest.)
-        colours[c][i] = (uint32_t)(v * tints[c][2]) | ((uint32_t)(v * tints[c][1]) << 8) | ((uint32_t)(v * tints[c][0]) << 16);
+    static const float tints[5][3] = { { 0.88f,0.95f,1.0f },{ 1.0f,0.15f,0.12f },{ 0.15f,1.0f,0.2f },{ 0.3f,0.4f,1.0f },{ 0.1f,1.0f,1.0f } };
+    const int last = (IMGGetView() == IMG_VIEWS - 1) ? BEAM_CYAN : BEAM_WHITE;
+    for (int i = 0;i < 512;i++) {
+        const bool isColour = i >= 256;
+        const float v = powf((isColour ? i & 0xFC : i) / 255.0f,0.8f) * 255.0f;     // (The display's own curve does the rest.)
+        const float *t = tints[!isColour ? BEAM_WHITE : ((i & 3) == 3) ? last : BEAM_RED + (i & 3)];
+        colours[isColour][i & 255] = (uint32_t)(v * t[2]) | ((uint32_t)(v * t[1]) << 8) | ((uint32_t)(v * t[0]) << 16);
     }
 }
 
@@ -133,6 +137,7 @@ static uint64_t KEEPINRAM(_Dot)(const DRAWING *d,int top) {
         for (int i = 0;i < TAPS;i++) {
             uint32_t v = (level * over[i]) >> 16;
             if (v > 255) v = 255;
+            v = (v & mask) | d->colour;
             if (v > p[i]) p[i] = v;
         }
     }
@@ -170,10 +175,10 @@ static uint64_t KEEPINRAM(_Line)(const DRAWING *d,int top) {
     int32_t across = at * 65536.0f;
     const int32_t slope = d->slope * 65536.0f;
     const uint8_t *const table = d->taps;
-    const uint32_t bright = d->bright;
+    const uint32_t bright = d->bright,keep = mask,hue = d->colour;
     const int edge = (d->isDown ? BAND_WIDTH : BAND_HEIGHT) - TAPS + BEFORE;        // The last that all of its pixels fit in
     const int start = across >> 16;
-    #define LIGHT(p,t)  { const uint32_t _v = (bright * w[t]) >> 8;if (_v > (p)) (p) = _v; }
+    #define LIGHT(p,t)  { const uint32_t _v = (((bright * w[t]) >> 8) & keep) | hue;if (_v > (p)) (p) = _v; }
     if (d->isDown) {
         uint8_t *row = band + (from - top + SPARE) * BAND_WIDTH;
         for (int n = from;n <= to;n++,row += BAND_WIDTH,across += slope) {
@@ -207,7 +212,8 @@ static void KEEPINRAM(_Prepare)(DRAWING *d,const BEAMLINE *l,int bright) {
     const float ax = fabsf(x1 - x0),ay = fabsf(y1 - y0);
     const float bottom = ((y0 > y1) ? y0 : y1) + 3.0f;
     d->last = (bottom < 0) ? 0 : (int)bottom / TILE;
-    d->bright = bright;d->colour = l->colour;
+    d->bright = bright;
+    d->colour = (mask == 0xFF) ? 0 : (l->colour == BEAM_WHITE || l->colour == BEAM_CYAN) ? 3 : l->colour - BEAM_RED;
     if (ax < 0.5f && ay < 0.5f) { d->along = x0;d->across = y0;d->from = 1;d->to = 0;return; } // A dot
     d->isDown = ay > ax;
     if (d->isDown) { float t = x0;x0 = y0;y0 = t;t = x1;x1 = y1;y1 = t; }           // Now x is along.
@@ -228,7 +234,7 @@ static void KEEPINRAM(_Show)(uint8_t *fb,int n,uint64_t lit,bool all) {
     const uint64_t wanted = all ? TILES_IN(0,SCR_WIDTH - 1) : lit | shown[n];
     shown[n] = lit;
     if (wanted == 0) return;
-    const uint32_t *const table = colours[BEAM_WHITE];
+    const uint32_t *const table = colours[mask != 0xFF];
     for (int row = 0;row < TILE;row++) {
         const uint8_t *from = band + (row + SPARE) * BAND_WIDTH + SPARE;
         uint8_t *to = fb + (n * TILE + row) * DSP_STRIDE + LEFT * DSP_BYTES_PER_PIXEL;
@@ -261,7 +267,8 @@ static void KEEPINRAM(_Draw)(uint32_t finished) {
     const uint64_t began = COMClockMicroseconds();
     const bool all = redraw;
     redraw = false;
-    if (isNewLook) { isNewLook = false;_MakeLook(); }
+    if (isNewLook) { isNewLook = false;_MakeLook();_MakeColours(); }
+    mask = 0xFF;
     BEAMLINE *lines[LISTS];
     int bright[LISTS];
     for (int i = 0;i < LISTS;i++) {
@@ -275,6 +282,7 @@ static void KEEPINRAM(_Draw)(uint32_t finished) {
         if (bright[i] == 0) continue;
         for (int n = 0;n < p->count;n++) {
             BEAMLINE *l = &p->lines[n];
+            if (l->colour != BEAM_WHITE) mask = 0xFC;
             int top = (((l->y0 < l->y1) ? l->y0 : l->y1) / BEAM_UNIT - 3) / TILE;
             if (top < 0) top = 0;
             if (top >= BANDS) continue;
@@ -375,7 +383,6 @@ bool SCRInitialise(void) {
     #else
     drawing = heap_caps_calloc(MOST,sizeof(DRAWING),MALLOC_CAP_8BIT | MALLOC_CAP_SPIRAM);
     #endif
-    _MakeColours();
     return band != NULL && drawing != NULL && _TaskInitialise();
 }
 
@@ -393,6 +400,7 @@ void KEEPINRAM(SCRAllow)(bool on) { isAllowed = on; }
 void SCRSetFade(int n) { fade = n; }
 int SCRGetFade(void) { return fade; }
 const char *SCRFadeName(int n) { return fades[n].name; }
+void SCRNewColours(void) { isNewLook = true; }
 void SCRSetGlow(int n) { glow = n;isNewLook = true; }
 int SCRGetGlow(void) { return glow; }
 const char *SCRGlowName(int n) { return glows[n].name; }

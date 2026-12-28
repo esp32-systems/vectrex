@@ -57,6 +57,12 @@ def Stick(link,storage,words,args):
     time.sleep(float(words[2]) if len(words) > 2 else 0.5)
     link.Command("STICK",player,"0")
 
+@Command("pen <x> <y> | up","put the light pen on the glass there, in pixels of 576 x 720, or take it off","input",(1,2))
+def Pen(link,storage,words,args):
+    if len(words) == 2: link.Command("PEN","1",*[ "{0:X}".format(int(w)) for w in words ])
+    elif words == [ "up" ]: link.Command("PEN","0")
+    else: raise ControlError("usage : pen <x> <y> | up")
+
 @Command("chips","the 6522's registers, and the sound chip's","memory")
 def Chips(link,storage,words,args):
     values = link.Command("CHIPS").split()

@@ -18,6 +18,8 @@ It needs a C compiler, CMake, SDL3, and the console's ROM : [roms.md](roms.md). 
 | `-rom <n>` | 0 the American console's ROM, 1 the international |
 | `-fade <n>` | How long lines stay : 0 not at all, 1 short, 2 usual, 3 long |
 | `-glow <n>` | 0 sharp lines, 1 a slight glow, 2 strong |
+| `-imager <n>` | The 3-D games : 0 one eye, 1 both, 2 for red and cyan glasses |
+| `-pen <x>,<y>` | Hold the light pen there, for tests |
 | `-turbo` | As fast as it can go |
 | `-speed <n>` | Times real speed, 1 to 16. 0 is flat out |
 | `-press <text>` | Hold controllers' buttons, for tests. `--help` has an example |
@@ -48,6 +50,18 @@ A gamepad's stick goes everywhere that a real one does. Keys push it all the way
 
 "Keys" in the menu changes the two players over, or turns the keys off. The first USB gamepad is player 1, and works as well as the keys.
 
+## The light pen
+
+**The mouse is the pen**, and it is on the glass while its left button is down. A small cross shows where it is. It is for Art Master, Animaction, Melody Master and Engine Analyzer. In Art Master's "Sketch", pull the cross with the pen while you hold button 1, and it draws.
+
+## The 3-D games
+
+3-D Mine Storm, 3-D Narrow Escape and 3-D Crazy Coaster were for the 3D Imager, goggles with a coloured wheel that a motor turned. It is always plugged in here. After the title nothing is shown for about 5 seconds, while the wheel gets to its speed.
+
+"3D Imager" in the menu is what you see : one eye's picture in its colours, both together, or red for the left eye and cyan for the right, to look at with such glasses.
+
+Player 2's button 4 can't be used with either : it is the same wire.
+
 ## The emulator's own keys
 
 | | |
@@ -65,6 +79,7 @@ Arrow keys move and change, and Return chooses. What you choose is kept in `vect
 - **Console's ROM** : the American, or the international if you have it. Turn it off and on to use it.
 - **Fade** : how long lines stay after they were drawn. "None" flickers in games that don't draw everything each time.
 - **Lines** : sharp, or with a slight or strong glow.
+- **3D Imager** : what is shown of the 3-D games.
 - **Turbo** is as fast as it can go. **Volume**, and **Speed**.
 
 ## The debugger

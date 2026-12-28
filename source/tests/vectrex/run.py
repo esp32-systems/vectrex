@@ -166,6 +166,41 @@ def Beam():
     Check("The shift register makes dashes of 8 cycles",len(l) == 4 and all(abs(m[2] - m[0] - 800 * UNIT) <= 2 for m in l),str(l))
     Check("and they are 23 cycles apart",len(l) == 4 and all(abs(b[0] - a[0] - 2300 * UNIT) <= 2 for a,b in zip(l,l[1:])),str(l))
 
+def Extras():                                                                   # The light pen, and the 3D Imager
+    def Pen(c):
+        Setup(c);c.Put(0xC8F0,0)
+        c.Label("again").Put(T2L,0x30).Put(T2H,0x75).Put(PCR,0xCC)
+        Choose(c,1,0);Choose(c,2,0x60);Choose(c,0,0)
+        c.Put(ORA,100).Put(PCR,0xCE).Put(IFR,2).Put(T1L,150).Put(PCR,0xEE).Put(T1H,0)
+        for n in range(2): c(*[ 0x12 ] * 25).Keep(IFR,n)                        # After about 60 cycles, and 120
+        c(*[ 0x12 ] * 20).Put(PCR,0xCE).Label("wait").At(0xB6,IFR)(0x84,0x20).Back(0x27,"wait").At(0x7E,0)
+        c.data[-2:] = struct.pack(">H",c.labels["again"])
+    cart = Cartridge(Pen)
+    for x,y,should in ((348,360,[ 1,1 ]),(448,360,[ 0,1 ]),(448,500,[ 0,0 ])):
+        a = [ (v >> 1) & 1 for v in Answer(cart,2,"-pen","{0},{1}".format(x,y)) ]
+        Check("The light pen at {0},{1}".format(x,y),a == should,str(a))
+    Check("and nothing without it",[ v & 2 for v in Answer(cart,2) ] == [ 0,0 ])
+
+    def Wheel(drives,listens = True):
+        def Program(c):                                                         # The motor on for 10ms or none of 20, counting the hole
+            Setup(c);Registers(c,{ 7:0x7F });c.Put(IER,0x82 if listens else 0x02);c.Put(ANSWER,0).Put(IFR,2)
+            c.Label("again").Put(T2L,0x30).Put(T2H,0x75);Choose(c,2,0x60);c.Put(PCR,0xCE);Choose(c,0,100);c.Put(ORA,0)
+            c.Put(PCR,0xEE).Put(T1L,60).Put(T1H,0)(*[ 0x12 ] * 40).Put(PCR,0xCC)
+            if drives:
+                Registers(c,{ 14:0 });c.At(0x8E,1000).Label("on")(0x30,0x1F).Back(0x26,"on");Registers(c,{ 14:0x40 }) # ldx : leax -1,x : bne
+            c.Label("wait").At(0xB6,IFR)(0x84,0x20).Back(0x27,"wait")           # (Port A's register isn't used here, as that clears CA1's flag.)
+            c.At(0xB6,IFR)(0x85,2)(0x27,3).At(0x7C,ANSWER)                      # lda : bita #2 : beq : inc
+            c.At(0x7E,0);c.data[-2:] = struct.pack(">H",c.labels["again"])
+        return Cartridge(Program)
+    m,l,p,s = Run(Wheel(True),"-imager","1",frames = 200)
+    Check("The 3D Imager's wheel turns, and says so",m[ANSWER] > 20,str(m[ANSWER]))
+    Check("and its lines have colours",l != [] and all(1 <= n[5] <= 3 for n in l),str(l))
+    l = Run(Wheel(True),"-imager","2",frames = 200)[1]
+    Check("or are for glasses",l != [] and all(n[5] in (1,4) for n in l),str(l))
+    for name,cart in (("turn it",Wheel(False)),("listen to it",Wheel(True,False))):
+        m,l,p,s = Run(cart,"-imager","1",frames = 200)
+        Check("and not for a program that doesn't " + name,m[ANSWER] == 0 and l != [] and all(n[5] == 0 for n in l),str(l))
+
 def Pixel(picture,x,y):
     at = (y * 1280 + 352 + x) * 3
     return picture[at + 1]
@@ -259,6 +294,9 @@ def Cartridges():
         for packed,how in (("stored",zipfile.ZIP_STORED),("deflated",zipfile.ZIP_DEFLATED)):
             with zipfile.ZipFile(d + "/z","w",how) as z: z.writestr("readme.txt","Not this one");z.writestr("game/a.vec",small)
             with open(d + "/z","rb") as h: Check("A ZIP, " + packed,Answer(h.read(),3,name = "a.zip")[2] == 0x77)
+    def More(c): c.Put(0x2345,0x5A).Keep(0x2345,0)
+    def Named(c): c(0x12,*b"ANIMACTION");More(c)                                # (Its name is harmless as instructions.)
+    Check("Animaction has RAM at $2000, and others haven't",Answer(Cartridge(Named),1) == [ 0x5A ] and Answer(Cartridge(More),1) == [ 0xFF ])
     def Banks(c):                                                               # The same program is in both halves, and a byte that says which
         c.Keep(0x7000,0).Put(ORB,0).Put(DDRB,0xDF).Keep(0x7000,1).Put(ORB,0x40).Keep(0x7000,2).Put(ORB,0).Put(DDRB,0x9F).Keep(0x7000,3)
     half = bytearray(Cartridge(Banks,0x8000));low = bytes(half[:0x7000] + b"\x11" + half[0x7001:]);high = bytes(half[:0x7000] + b"\x22" + half[0x7001:])
@@ -266,6 +304,6 @@ def Cartridges():
     for name,data in (("of 70000 bytes",small + b"1" * 65904),("a ZIP that is damaged",b"PK\x03\x04" + b"1" * 1000),("empty",b"")):
         Check("It won't take one " + name,Run(data,ok = False)[0] is None)
 
-for part in (Memory,Beam,Picture,Sound,Controllers,Cartridges): part()
+for part in (Memory,Beam,Extras,Picture,Sound,Controllers,Cartridges): part()
 print("All of it is right" if wrong == 0 else "{0} are wrong".format(wrong))
 sys.exit(wrong != 0)

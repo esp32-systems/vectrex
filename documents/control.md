@@ -69,6 +69,7 @@ Numbers are in hex (`$` or `0x` may go before them, `#` for decimal), but counts
 | --- | --- |
 | `key <keys> ...` | press keys, one after another. Those joined with + go together (ctrl+shift+a) ; scroll is the debugger's |
 | `stick [player] <x> <y> [seconds]` | hold a stick anywhere : -128 to 127, right and up are more |
+| `pen <x> <y> \| up` | put the light pen on the glass there, in pixels of 576 x 720, or take it off |
 | `joy [player] <moves> ...` | move a joystick : up right down left b1 b2 b3 b4, one after another. Those joined with + go together (left+fire), and left:20 holds it for 20 frames, left:0 until the next |
 
 ## The picture

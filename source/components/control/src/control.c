@@ -36,6 +36,7 @@
 //      RESET [1]                   Turn it off and on, or press its reset button
 //      JOYSTICK <n> <bits>         Hold a controller, 0 or 1 : 1 up, 2 right, 4 down, 8 left, and 10 20 40 80 buttons 1 to 4
 //      STICK <n> <at> [<buttons>]  The same, with the stick anywhere : two bytes, across and up, 80 to 7F, then 1 2 4 8 for the buttons
+//      PEN <on> <x> <y>            The light pen is there on the glass, in pixels of the 576 x 720, or 0 : it isn't
 //      CHIPS                       OK <16 registers of the 6522> <16 of the AY-3-8912>
 //      LINES <n>                   OK <count> <x0>,<y0>,<x1>,<y1>,<brightness>,<colour> ... : the last picture's, from the nth, 200 at most.
 //                                  These are in decimal, in 16ths of a pixel
@@ -414,6 +415,13 @@ static void _Reset(void) {
     _Reply("OK");
 }
 
+static void _Pen(void) {                                                            // In pixels of the picture, 576 x 720
+    uint32_t on,x = 0,y = 0;
+    if (!_Number(1,&on) || (on && (!_Number(2,&x) || !_Number(3,&y))) || x >= SCR_WIDTH || y >= SCR_HEIGHT) { _Error("arguments",0);return; }
+    BEAMPen(on != 0,on ? (int)x : -1,y,MCHNow());
+    _Reply("OK");
+}
+
 static void _ROM(void) {
     uint32_t n;
     if (argumentCount > 1) {
@@ -535,6 +543,7 @@ static void _Execute(void) {
     else if (strcmp(word,"RESET") == 0) _Reset();
     else if (strcmp(word,"STICK") == 0) _Stick();
     else if (strcmp(word,"ROM") == 0) _ROM();
+    else if (strcmp(word,"PEN") == 0) _Pen();
     else if (strcmp(word,"CHIPS") == 0) _ChipRegisters();
     else if (strcmp(word,"LINES") == 0) _BeamLines();
     else if (strcmp(word,"PAUSE") == 0) { MCHPause(true);MCHDrawNextFrame();_Reply("OK"); }

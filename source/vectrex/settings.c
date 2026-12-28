@@ -48,6 +48,7 @@ static const struct {
     { "rom",0,MCH_ROMS - 1,MCHGetROM,MCHChooseROM },
     { "fade",0,SCR_FADES - 1,SCRGetFade,SCRSetFade },
     { "glow",0,SCR_GLOWS - 1,SCRGetGlow,SCRSetGlow },
+    { "imager",0,IMG_VIEWS - 1,IMGGetView,IMGSetView },
     { "keys",0,PAD_LAYOUTS - 1,PADGetKeys,PADSetKeys },
     { "volume",0,100,SETGetVolume,SETSetVolume }
 };

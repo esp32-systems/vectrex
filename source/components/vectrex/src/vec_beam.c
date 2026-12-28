@@ -50,6 +50,10 @@
 #define SHORTEST        (6000)                                                      // Less than this isn't a picture
 #define LONGEST         (100000)                                                    // For a program that says when they begin
 #define SLICE           (MCH_FRAME)                                                 // and for one that doesn't
+#define PEN_SEES        (700)                                                       // How far off the pen sees the beam, in the DAC * cycles : 12 pixels
+#define PEN_SHOWN       (150)                                                       // Pictures that a cross is there for, after it moves
+#define PEN_ARM         (400)
+#define PEN_BRIGHT      (110)
 #define LIMIT           (20)                                                        // Pixels off the edge that lines are cut at
 
 enum { DO_RAMP,DO_ZERO,DO_X,DO_Y,DO_OFFSET,DO_BRIGHTNESS };
@@ -63,6 +67,7 @@ static int x = 0,y = 0,inX = 0,inY = 0,offset = 0,brightness = 0;
 static bool isRamp = false,isZero = false,isLit = false;
 static int colour = BEAM_WHITE;
 
+static struct { bool isOn;int x,y,shown; } pen;                                     // Where it is, in the DAC * cycles, and how long to show it
 static BEAMPICTURE pictures[BEAM_PICTURES];
 static uint32_t finished = 0;                                                       // Ever. The one being made is this one
 static BEAMPICTURE *picture = &pictures[0];
@@ -144,6 +149,13 @@ static void KEEPINRAM(_AddLine)(int fromX,int fromY,int toX,int toY,int bright) 
  */
 static void KEEPINRAM(_Finish)(int64_t now,bool isPart) {
     began = now;
+    if (pen.shown > 0) {
+        pen.shown--;
+        const int was = colour;
+        colour = BEAM_WHITE;
+        _AddLine(pen.x - PEN_ARM,pen.y,pen.x + PEN_ARM,pen.y,PEN_BRIGHT);_AddLine(pen.x,pen.y - PEN_ARM,pen.x,pen.y + PEN_ARM,PEN_BRIGHT);
+        colour = was;
+    }
     if (SCRIsUsing(finished + 1)) { picture->count = 0;last.brightness = 0;return; } // The drawing is a long way behind.
     picture->isPart = isPart;
     last.brightness = 0;
@@ -175,6 +187,31 @@ void KEEPINRAM(BEAMSetColour)(int c) { colour = c;last.brightness = 0; }
 #define KEPT(v)         { if ((v) > FARTHEST) (v) = FARTHEST; else if ((v) < -FARTHEST) (v) = -FARTHEST; }
 
 /**
+ * @brief      Does the light pen see it ? If so CA1 goes to 0 and back when it does.
+ */
+static void KEEPINRAM(_Pen)(int fromX,int fromY,int dx,int dy,int cycles) {
+    const float x = pen.x - fromX,y = pen.y - fromY,length = (float)dx * dx + (float)dy * dy;
+    float at = (length == 0) ? 0 : (x * dx + y * dy) / length;                      // The nearest it gets, in cycles
+    if (at < 0) at = 0;
+    if (at > cycles) at = cycles;
+    const float ax = x - at * dx,ay = y - at * dy;
+    if (ax * ax + ay * ay > (float)PEN_SEES * PEN_SEES) return;
+    const int64_t when = time - cycles + (int)at;
+    VIASetControlLine(&via6522,VIA_CA1,false,when);
+    VIASetControlLine(&via6522,VIA_CA1,true,when + 1);
+}
+
+void BEAMPen(bool on,int px,int py,int64_t now) {
+    if (px < 0) { BEAMRun(now);pen.isOn = false;return; }                           // Only taken off
+    const int newX = (int64_t)(px * BEAM_UNIT - SCR_WIDTH * BEAM_UNIT / 2) * 65536 / PIXEL_SCALE;
+    const int newY = (int64_t)(SCR_HEIGHT * BEAM_UNIT / 2 - py * BEAM_UNIT) * 65536 / PIXEL_SCALE;
+    if (newX != pen.x || newY != pen.y || on) pen.shown = PEN_SHOWN;
+    if (on != pen.isOn) BEAMRun(now);
+    pen.x = newX;pen.y = newY;pen.isOn = on;
+}
+bool KEEPINRAM(BEAMIsPen)(void) { return pen.isOn; }
+
+/**
  * @brief      Move the beam on to a time, with everything as it is.
  */
 static void KEEPINRAM(_Advance)(int64_t to) {
@@ -190,6 +227,8 @@ static void KEEPINRAM(_Advance)(int64_t to) {
         KEPT(x);KEPT(y);
     }
     if (!isLit || brightness <= 0) { last.brightness = 0;return; }
+    if (pen.isOn) _Pen(fromX,fromY,dx,dy,cycles);
+    if (colour == BEAM_NOTHING) return;                                             // (It is for the other eye.)
     if (isZero) return;                                                             // (Nothing leaves it on while it goes back.)
     const bool goesOn = last.brightness == brightness && last.x == fromX && last.y == fromY && last.dx == dx && last.dy == dy && picture->count > 0;
     if (dx == 0 && dy == 0) {                                                       // A dot. It is brighter the longer it stays.

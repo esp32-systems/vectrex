@@ -16,6 +16,8 @@
 //      A gamepad's buttons are 4 at the bottom, 3 at the right, 2 at the left and 1 at the top, as most games fire with 4 and use 3 next. Its left
 //      stick goes everywhere that a real one does, and its pad all the way.
 //
+//      The mouse is the light pen.
+//
 //      -press is for tests : "60:4 70:- 100:r4/l1" holds player 1's button 4 from frame 60 to 70, then right and button 4 from frame
 //      100, when player 2 has left and button 1. The letters are u r d l, and 1 to 4.
 //
@@ -24,6 +26,7 @@
 #include <string.h>
 #include "vectrex.h"
 #include "vec_module.h"
+#include "display_module.h"
 #include "usb_keycodes.h"
 #include "input.h"
 #include "menu.h"
@@ -98,8 +101,28 @@ static void _Gamepad(int n) {
     PADSetGamepad(n,_Stick(p->dx,p->lx),-_Stick(p->dy,p->ly),held);                 // (Down is more, for a gamepad.)
 }
 
+/**
+ * @brief      The mouse is the light pen, which is on the glass while its left button is down.
+ */
+static void _Mouse(void) {
+    static int x = SCR_WIDTH / 2,y = SCR_HEIGHT / 2,held = 0,lastX = 0,lastY = 0;
+    int32_t movedX,movedY,buttons;
+    int atX,atY;
+    if (!HIDGetMouseMovement(&movedX,&movedY)) return;
+    HIDGetMouseStatus(NULL,NULL,&buttons);
+    buttons &= 1;
+    if (movedX == lastX && movedY == lastY && buttons == held) return;              // (So that control.py's stays.)
+    if (HIDGetPointer(&atX,&atY)) { x = atX - (DSP_WIDTH - SCR_WIDTH) / 2;y = atY; } // The PC's, on the display
+    else { x += movedX - lastX;y += movedY - lastY; }
+    x = (x < 0) ? 0 : (x >= SCR_WIDTH) ? SCR_WIDTH - 1 : x;
+    y = (y < 0) ? 0 : (y >= SCR_HEIGHT) ? SCR_HEIGHT - 1 : y;
+    lastX = movedX;lastY = movedY;held = buttons;
+    BEAMPen(held != 0,x,y,MCHNow());
+}
+
 void INPUpdate(void) {
     for (int i = 0;i < PAD_PLAYERS;i++) _Gamepad(i);
+    _Mouse();
     if (turboWanted) { turboWanted = false;MCHSetTurbo(!MCHGetTurbo()); }
     if (powerWanted) { powerWanted = false;MCHPower(); }
     if (resetWanted) { resetWanted = false;MCHReset(); }

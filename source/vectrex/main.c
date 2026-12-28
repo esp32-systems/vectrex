@@ -16,6 +16,8 @@
 //          -rom <n>            0 the American ROM, 1 the international
 //          -fade <n>           0 none, 1 short, 2 usual, 3 long
 //          -glow <n>           0 sharp, 1 slight, 2 strong
+//          -imager <n>         What is seen of the 3-D games : 0 one eye, 1 both, 2 for red and cyan glasses
+//          -pen <x>,<y>        Hold the light pen there, in pixels of the 576 x 720
 //          -turbo              As fast as it can go
 //          -speed <n>          Run at n times the speed, 1-16 ; 0 is flat out
 //          -frames <n>         Run for n frames, of 30000 cycles, then close
@@ -51,6 +53,8 @@ static uint32_t framesWanted = 0;
 static const char *pictureFile = NULL,*dumpFile = NULL,*linesFile = NULL;
 static const char *loadFile = NULL,*startFile = NULL;
 
+static int penX = -1,penY = 0;                                                      // -pen
+
 static void _Options(void) {
     for (int i = 0;i < COMArgumentCount();i++) {
         const char *option = COMArgument(i),*value = COMArgument(i + 1);
@@ -61,6 +65,9 @@ static void _Options(void) {
         if (value == NULL) continue;
         if (strcmp(option,"-rom") == 0 && atoi(value) >= 0 && atoi(value) < MCH_ROMS) MCHChooseROM(atoi(value));
         if (strcmp(option,"-fade") == 0 && atoi(value) >= 0 && atoi(value) < SCR_FADES) SCRSetFade(atoi(value));
+        if (strcmp(option,"-imager") == 0 && atoi(value) >= 0 && atoi(value) < IMG_VIEWS) IMGSetView(atoi(value));
+        int x,y;
+        if (strcmp(option,"-pen") == 0 && sscanf(value,"%d,%d",&x,&y) == 2 && x >= 0) { penX = x;penY = y; }
         if (strcmp(option,"-glow") == 0 && atoi(value) >= 0 && atoi(value) < SCR_GLOWS) SCRSetGlow(atoi(value));
         if (strcmp(option,"-speed") == 0) speed = atoi(value);
         if (strcmp(option,"-frames") == 0) framesWanted = atoi(value);
@@ -167,6 +174,7 @@ int MAINPROGRAM(void) {
     if (loadFile != NULL && !_Load()) { LOG("%s can't be used : %s",loadFile,CARProblem());return 1; }
     if (startFile != NULL && !CARInsert(startFile)) { LOG("%s can't be started : %s",startFile,CARProblem());if (framesWanted != 0) return 1; }
     MCHPower();
+    if (penX >= 0) BEAMPen(true,penX,penY,MCHNow());
     if (speed >= 0) MCHSetSpeed(speed);
     LOG("Vectrex started");
     MCHSTATISTICS *s = MCHGetStatistics(),last = *s;
