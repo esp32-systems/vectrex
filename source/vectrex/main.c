@@ -92,8 +92,8 @@ static bool _Load(void) {
     if (size == 0) { free(data);LOG("%s can't be loaded",loadFile);return false; }
     const char *name = strrchr(loadFile,'/');
     char where[FS_MAXFILENAMESIZE+1];
-    snprintf(where,sizeof(where),"/%s",(name == NULL) ? loadFile : name + 1);
-    const bool ok = CARInsertData(where,data,size);
+    snprintf(where,sizeof(where),"%s",(name == NULL) ? loadFile : name + 1);        // No / : it isn't on the storage, so
+    const bool ok = CARInsertData(where,data,size);                                 // the settings don't keep it.
     free(data);
     return ok;
 }

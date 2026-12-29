@@ -97,7 +97,6 @@ Scroll Lock stops it, and shows the instructions, registers and memory. Its keys
 | 0 to 9, A to F | Type the address of the instructions. With Shift, of the memory |
 | Up, Down | The memory shown, a screenful back or on |
 | F3 | The cartridge's memory. Again : as the processor sees it |
-| F4, F6 | With F3, the page before, and after |
 | Tab | Hold it to see the game |
 
 | | |

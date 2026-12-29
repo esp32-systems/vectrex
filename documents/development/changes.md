@@ -2,5 +2,6 @@
 
 ## Not released yet
 
-- **The first version**, begun on 28th December 2026. A Vectrex : its title and Mine Storm, cartridges, two controllers, sound, the light pen, the 3D Imager, a menu and a debugger. It has only been run on the PC.
+- **The first version**, begun on 28th December 2026. A Vectrex : its title and Mine Storm, cartridges, two controllers, sound, the light pen, the 3D Imager, a menu and a debugger. On 29th December the owner tried its main screen and Scramble on the board, and said that they look good.
 - 29th December : the 3D Imager's motor is weaker, and its wheel less free, so 3-D Mine Storm doesn't lose control of it. It could stop for ever while its mines were being laid. For red and cyan glasses, what is in the same place for both eyes is now seen by both, as 3-D Mine Storm's ship is.
+- 29th December : a cartridge from `-load` isn't kept in `vectrex.cfg`, as it isn't on the storage. It couldn't be found the next time. `usage.md` no longer has F4 and F6 for the debugger, which do nothing here.

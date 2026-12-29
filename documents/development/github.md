@@ -17,7 +17,7 @@ They are at the bottom of the run's page, under "Actions", and are kept for 90 d
 1. On the PC, look at the picture that this leaves, with any game (`../roms.md`). `-press` starts it :
 
 ```
-build/vectrex -headless -speed 0 -frames 900 -load game.col -press "700:4 710:-" -screenshot 1.ppm
+build/vectrex -headless -speed 0 -frames 900 -load game.vec -press "700:4 710:-" -screenshot 1.ppm
 ```
 
 2. Run the tests in `tests.md`. All should pass.

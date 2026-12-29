@@ -2,11 +2,11 @@
 
 For whoever picks this up. Read it first, then `plans.md`.
 
-**It works on the PC.** The title, Mine Storm, and nearly every cartridge that was tried : `../validation.md`. It compiles for the board, and has never been run there. There is no GitHub repository, and nothing has been released.
+**It works on the PC.** The title, Mine Storm, and nearly every cartridge that was tried : `../validation.md`. On the board, the owner okayed the main screen and Scramble on 29th December 2026. Nothing else is known about it there. On that day it was ready to be released, but hadn't been, and had no GitHub repository.
 
 ## What is next
 
-1. When the owner says that the board can be used : does it keep up ? `control.py cores` has how busy each core is, and the log how long a picture takes to draw. `plans.md` has what was expected. Star Castle `[b]`, Vectrexians and Pythagorian Theorem draw the most lines.
+1. When the owner says that the board can be used : does it keep up in the others ? `control.py cores` has how busy each core is, and the log how long a picture takes to draw. `plans.md` has what was expected. Star Castle `[b]`, Vectrexians and Pythagorian Theorem draw the most lines.
 2. Listen to it, and try real gamepads.
 3. `../todo.md`.
 

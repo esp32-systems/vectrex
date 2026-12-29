@@ -22,4 +22,5 @@
 ## Programs that show nothing
 
 - Song E and Sound1, which are only sound. Vectrex Bootstrap Loader and Dual Vectrex Test #2 wait for something to be plugged in.
-- Bad copies. The one of Dark Tower that is marked `[64k]` is only the first 8K, and stops when its game starts. The other runs.
+- Bad copies. The one of Dark Tower that is marked `[64k]` is only the first 8K, and stops when its game starts. The other runs. Mail Plane `[b]` stops after the number of players is chosen, and 3-D Mine Storm `[b]` after a while.
+- SAW Gallery 3, after its menu. It is the same in MAME.
