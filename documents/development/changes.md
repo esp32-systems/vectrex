@@ -1,6 +1,6 @@
 # Changes
 
-## Since version 1.0
+## 29th December 2026 : version 1.1
 
 - **A quick tap of Scroll Lock always stops it for the debugger**, and quick taps of the debugger's own keys work too. One that was let go before the debugger looked was missed.
 
