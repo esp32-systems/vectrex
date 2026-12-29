@@ -34,7 +34,7 @@ In Art Master the pen, moved by `control.py`, chose each of the three parts of i
 Prototypes, and new ones by others : all show what they should, as far as can be told by looking, but these.
 
 - Nothing : Dark Tower `[64k]`, which is only the first 8K of the other, and stops after "GAME 1". Song E and Sound1 are only sound. Vectrex Bootstrap Loader and Dual Vectrex Test #2 wait for something to be plugged in. MAME shows nothing for these either, but for Dark Tower's "GAME 1", which is here too.
-- Mail Plane `[b]`, the only copy, shows nothing after the number of players is chosen. SAW Gallery 3 shows nothing after "Obsolete", and its other choices don't start. Both are the same in MAME. 3-D Mine Storm `[b]` and one of the bad copies of 3-D Crazy Coaster stay black after a while, and the good ones don't.
+- Mail Plane `[b]`, the only copy, shows nothing after the number of players is chosen. SAW Gallery 3 shows nothing after any of its six choices. Both are the same in MAME. 3-D Mine Storm `[b]` and one of the bad copies of 3-D Crazy Coaster stay black after a while, and the good ones don't.
 - Vectrexians goes on to Mine Storm when its game is over, as in MAME.
 - VecFLASH says "Error: BANK=0" after a button, as it is for a cartridge of its own.
 
@@ -52,7 +52,7 @@ Each button and direction of both was checked by a test program, and buttons and
 
 ## The menu
 
-Each item was used, and did what it says : the list, with directories and a `.zip`, both of the console's ROMs, the fade, the lines, the 3D Imager, the keys, turbo and the speed. The volume was measured in what goes to the PC's sound. The settings and the cartridge were still there after it was started again. Ctrl-Escape, Ctrl-F1, Ctrl-F12 and the debugger's keys were used too.
+Each item was used, and did what it says : the list, with directories and a `.zip`, both of the console's ROMs, the fade, the lines, the 3D Imager, the keys, turbo and the speed. The volume was measured in what goes to the PC's sound. The settings and the cartridge were still there after it was started again. Ctrl-Escape, Ctrl-F1, Ctrl-F12 and the debugger's keys but Tab were used too.
 
 ## Speed
 
