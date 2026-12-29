@@ -1,5 +1,9 @@
 # Changes
 
+## Since version 1.0
+
+- **A quick tap of Scroll Lock always stops it for the debugger**, and quick taps of the debugger's own keys work too. One that was let go before the debugger looked was missed.
+
 ## 29th December 2026 : version 1.0
 
 - **The first version**, begun on 28th December 2026. A Vectrex : its title and Mine Storm, cartridges, two controllers, sound, the light pen, the 3D Imager, a menu and a debugger. On 29th December the owner tried its main screen and Scramble on the board, and said that they look good.
