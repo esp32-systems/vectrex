@@ -197,6 +197,11 @@ def Extras():                                                                   
     Check("and its lines have colours",l != [] and all(1 <= n[5] <= 3 for n in l),str(l))
     l = Run(Wheel(True),"-imager","2",frames = 200)[1]
     Check("or are for glasses",l != [] and all(n[5] in (1,4) for n in l),str(l))
+    lit = []
+    for frames in range(200,210):                                               # One eye's line is on the last picture's, for the other
+        p = Run(Wheel(True),"-imager","2","-fade","3",frames = frames)[2]
+        lit.append(max(((min(p[at],p[at + 1]),p[at],p[at + 1]) for at in range((350 * 1280 + 352) * 3,(350 * 1280 + 352 + 576) * 3,3)),default = 0))
+    Check("and what both see in one place is lit for both",any(n[0] > 90 for n in lit),str(lit))
     for name,cart in (("turn it",Wheel(False)),("listen to it",Wheel(True,False))):
         m,l,p,s = Run(cart,"-imager","1",frames = 200)
         Check("and not for a program that doesn't " + name,m[ANSWER] == 0 and l != [] and all(n[5] == 0 for n in l),str(l))

@@ -65,7 +65,7 @@ It makes a pulse on CA1 when the lit beam passes it (M). Programs read CA1's fla
 - A hole in it makes bit 7, and so CA1, 0 once a turn. The games have the 6522 interrupt them for that, and keep the wheel in step with their pictures (M, T).
 - The right eye sees for the first half of a turn after the hole, and the left for the second (M).
 - In each half, the colours are blue from 0, green from 0.1631 and red from 0.3305 of a turn. 3-D Mine Storm's wheel is blue, red from 0.1692, and green from 0.2086 (M).
-- How strong the motor is isn't known. Here a still wheel gains 25 turns a second each second, and 32 is its most. MAME's guess is 10, with the same most.
+- How strong the motor is isn't known. Here a still wheel gains 30 turns a second each second, 40 is the most, and a fifth of its speed is lost each second. MAME's guess is 10, 32 and a 25th. With so little lost, 3-D Mine Storm loses control of the wheel : `vec_imager.c` says how (T).
 
 ## Animaction
 

@@ -17,7 +17,9 @@
 //      length, TAPS pixels across it are lit, by a table of how bright each is for where the line really is, in 16ths of a pixel, and for its slope : this
 //      is what makes the edges soft. The brighter is kept where lines cross, so the end of one and the start of the next are no brighter.
 //
-//      If any line has a colour, for the 3D Imager, the lowest two bits of the byte are which, and the rest its brightness.
+//      If any line has a colour, for the 3D Imager, the lowest two bits of the byte are which, and the rest its brightness. For red and cyan
+//      glasses the byte is two brightnesses instead, red's in the high 4 bits and cyan's in the low, as something that both eyes see in the same
+//      place has to be there for both. It is then white.
 //
 //      Then the band goes to the frame buffer, but only those of its tiles, 16 x 16, that have something in them, or
 //      had last time. Most have neither.
@@ -70,7 +72,7 @@ typedef struct {
     const uint8_t *taps;                                                            // For its slope, [PHASES][TAPS]
     uint16_t bright;
     bool isDown;                                                                    // Along is down the screen
-    uint8_t colour;
+    uint8_t colour;                                                                 // For glasses, which 4 bits it is in
 } DRAWING;
 
 #define MOST            (1024)                                                      // In a band at once
@@ -81,6 +83,8 @@ static uint16_t first[LISTS][BANDS];                                            
 static uint64_t shown[BANDS];                                                       // The tiles that aren't black
 static uint32_t colours[2][256];                                                    // White, or if any line isn't, a colour in the lowest two bits
 static uint8_t mask = 0xFF;                                                         // Of the brightness, that is what is left of it
+#define IN_COLOUR       (0xFC)                                                      // For the 3D Imager
+#define FOR_GLASSES     (0xF0)                                                      // and for red and cyan ones
 
 static void *_Allocate(int size) {
     #ifdef RUNTIME
@@ -107,12 +111,17 @@ static void _MakeLook(void) {
 }
 
 static void _MakeColours(void) {
-    static const float tints[5][3] = { { 0.88f,0.95f,1.0f },{ 1.0f,0.15f,0.12f },{ 0.15f,1.0f,0.2f },{ 0.3f,0.4f,1.0f },{ 0.1f,1.0f,1.0f } };
-    const int last = (IMGGetView() == IMG_VIEWS - 1) ? BEAM_CYAN : BEAM_WHITE;
+    static const float tints[4][3] = { { 0.88f,0.95f,1.0f },{ 1.0f,0.15f,0.12f },{ 0.15f,1.0f,0.2f },{ 0.3f,0.4f,1.0f } };
+    const bool isGlasses = IMGGetView() == IMG_VIEWS - 1;
     for (int i = 0;i < 512;i++) {
         const bool isColour = i >= 256;
-        const float v = powf((isColour ? i & 0xFC : i) / 255.0f,0.8f) * 255.0f;     // (The display's own curve does the rest.)
-        const float *t = tints[!isColour ? BEAM_WHITE : ((i & 3) == 3) ? last : BEAM_RED + (i & 3)];
+        if (isColour && isGlasses) {                                                // Red, and cyan
+            const uint32_t red = powf(((i >> 4) & 15) / 15.0f,0.8f) * 255.0f,cyan = powf((i & 15) / 15.0f,0.8f) * 255.0f;
+            colours[1][i & 255] = cyan | (cyan << 8) | (red << 16);
+            continue;
+        }
+        const float v = powf((isColour ? i & IN_COLOUR : i) / 255.0f,0.8f) * 255.0f; // (The display's own curve does the rest.)
+        const float *t = tints[(!isColour || (i & 3) == 3) ? BEAM_WHITE : BEAM_RED + (i & 3)];
         colours[isColour][i & 255] = (uint32_t)(v * t[2]) | ((uint32_t)(v * t[1]) << 8) | ((uint32_t)(v * t[0]) << 16);
     }
 }
@@ -124,6 +133,18 @@ static void _MakeColours(void) {
 // *******************************************************************************************
 
 #define TILES_IN(from,to)   ((~0ULL << ((from) / TILE)) & (~0ULL >> (63 - (to) / TILE)))
+
+/**
+ * @brief      Light a pixel, for red and cyan glasses.
+ *
+ * @param[in]  which  0xF0 for red, 0x0F for cyan, or both
+ */
+static inline void _LightEye(uint8_t *p,uint32_t v,uint8_t which) {
+    const uint8_t wanted = ((v & 0xF0) | (v >> 4)) & which;
+    const uint8_t red = ((wanted & 0xF0) > (*p & 0xF0)) ? wanted & 0xF0 : *p & 0xF0;
+    const uint8_t cyan = ((wanted & 0x0F) > (*p & 0x0F)) ? wanted & 0x0F : *p & 0x0F;
+    *p = red | cyan;
+}
 
 /**
  * @brief      Draw a dot : it is round, and wider if it is bright.
@@ -139,6 +160,7 @@ static uint64_t KEEPINRAM(_Dot)(const DRAWING *d,int top) {
         for (int i = 0;i < TAPS;i++) {
             uint32_t v = (level * over[i]) >> 16;
             if (v > 255) v = 255;
+            if (mask == FOR_GLASSES) { _LightEye(&p[i],v,d->colour);continue; }
             v = (v & mask) | d->colour;
             if (v > p[i]) p[i] = v;
         }
@@ -148,11 +170,11 @@ static uint64_t KEEPINRAM(_Dot)(const DRAWING *d,int top) {
 }
 
 /**
- * @brief      Draw the part of a line that is in this band.
+ * @brief      Draw the part of a line that is in this band. (It is compiled twice, as this is where most of the time goes.)
  *
  * @return     The tiles that it is in.
  */
-static uint64_t KEEPINRAM(_Line)(const DRAWING *d,int top) {
+static inline __attribute__((always_inline)) uint64_t _DrawLine(const DRAWING *d,int top,const bool isGlasses) {
     int from = d->from,to = d->to;
     if (from > to) return _Dot(d,top);
     if (d->isDown) {
@@ -180,7 +202,7 @@ static uint64_t KEEPINRAM(_Line)(const DRAWING *d,int top) {
     const uint32_t bright = d->bright,keep = mask,hue = d->colour;
     const int edge = (d->isDown ? BAND_WIDTH : BAND_HEIGHT) - TAPS + BEFORE;        // The last that all of its pixels fit in
     const int start = across >> 16;
-    #define LIGHT(p,t)  { const uint32_t _v = (((bright * w[t]) >> 8) & keep) | hue;if (_v > (p)) (p) = _v; }
+    #define LIGHT(p,t)  if (isGlasses) _LightEye(&(p),(bright * w[t]) >> 8,hue); else { const uint32_t _v = (((bright * w[t]) >> 8) & keep) | hue;if (_v > (p)) (p) = _v; }
     if (d->isDown) {
         uint8_t *row = band + (from - top + SPARE) * BAND_WIDTH;
         for (int n = from;n <= to;n++,row += BAND_WIDTH,across += slope) {
@@ -205,6 +227,9 @@ static uint64_t KEEPINRAM(_Line)(const DRAWING *d,int top) {
     return TILES_IN(from,to);
 }
 
+static uint64_t KEEPINRAM(_Line)(const DRAWING *d,int top) { return _DrawLine(d,top,false); }
+static uint64_t _LineForGlasses(const DRAWING *d,int top) { return _DrawLine(d,top,true); }
+
 /**
  * @brief      Get a line ready to be drawn.
  */
@@ -215,7 +240,8 @@ static void KEEPINRAM(_Prepare)(DRAWING *d,const BEAMLINE *l,int bright) {
     const float bottom = ((y0 > y1) ? y0 : y1) + 3.0f;
     d->last = (bottom < 0) ? 0 : (int)bottom / TILE;
     d->bright = bright;
-    d->colour = (mask == 0xFF) ? 0 : (l->colour == BEAM_WHITE || l->colour == BEAM_CYAN) ? 3 : l->colour - BEAM_RED;
+    if (mask == FOR_GLASSES) d->colour = (l->colour == BEAM_WHITE) ? 0xFF : (l->colour == BEAM_RED) ? 0xF0 : 0x0F;
+    else d->colour = (mask == 0xFF) ? 0 : (l->colour == BEAM_WHITE || l->colour == BEAM_CYAN) ? 3 : l->colour - BEAM_RED;
     if (ax < 0.5f && ay < 0.5f) { d->along = x0;d->across = y0;d->from = 1;d->to = 0;return; } // A dot
     d->isDown = ay > ax;
     if (d->isDown) { float t = x0;x0 = y0;y0 = t;t = x1;x1 = y1;y1 = t; }           // Now x is along.
@@ -267,9 +293,10 @@ static volatile uint32_t drawingOf = 0;                                         
 static void KEEPINRAM(_Draw)(uint32_t finished) {
     drawingOf = finished;
     const uint64_t began = COMClockMicroseconds();
+    static bool isGlasses = false;                                                  // As the colours are
     const bool all = redraw;
     redraw = false;
-    if (isNewLook) { isNewLook = false;_MakeLook();_MakeColours(); }
+    if (isNewLook) { isNewLook = false;_MakeLook();_MakeColours();isGlasses = IMGGetView() == IMG_VIEWS - 1; }
     mask = 0xFF;
     BEAMLINE *lines[LISTS];
     int bright[LISTS];
@@ -284,7 +311,7 @@ static void KEEPINRAM(_Draw)(uint32_t finished) {
         if (bright[i] == 0) continue;
         for (int n = 0;n < p->count;n++) {
             BEAMLINE *l = &p->lines[n];
-            if (l->colour != BEAM_WHITE) mask = 0xFC;
+            if (l->colour != BEAM_WHITE) mask = isGlasses ? FOR_GLASSES : IN_COLOUR;
             int top = (((l->y0 < l->y1) ? l->y0 : l->y1) / BEAM_UNIT - 3) / TILE;
             if (top < 0) top = 0;
             if (top >= BANDS) continue;
@@ -309,7 +336,7 @@ static void KEEPINRAM(_Draw)(uint32_t finished) {
         uint64_t lit = 0;
         if (count > 0) memset(band,0,BAND_HEIGHT * BAND_WIDTH);
         for (int i = 0;i < count;) {
-            lit |= _Line(&drawing[i],n * TILE);
+            lit |= (mask == FOR_GLASSES) ? _LineForGlasses(&drawing[i],n * TILE) : _Line(&drawing[i],n * TILE);
             if (drawing[i].last <= n) drawing[i] = drawing[--count]; else i++;
         }
         if (lit != 0 || shown[n] != 0 || all) {

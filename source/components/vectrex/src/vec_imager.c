@@ -14,7 +14,11 @@
 //      turn, on bit 7 and the 6522's CA1. It keeps the wheel in step with its pictures, and draws what is to be red when the red goes past.
 //
 //      The first half of a turn is the right eye's, and the second the left's. Where the colours change is different for Mine Storm's wheel. How
-//      quickly the motor turns it is a guess, MAME's, but the game measures it, so it needn't be right.
+//      quickly the motor turns it is a guess, but the game measures it, so it needn't be right.
+//
+//      It mustn't be too strong, or the wheel too free. To keep its speed the motor is on for about 40% of each turn here. If only 13% is
+//      enough, 3-D Mine Storm (which counts how much of a turn to leave it off for, in a byte) can go past 255 and back to 0 after it is late a
+//      few times. Then it has it on nearly all the time, the wheel is much too quick for it, and it never finishes laying its mines.
 //
 //      It is always plugged in. The motor only turns for a program that sends it pulses, and has the 6522 interrupt it for the
 //      hole. (Narrow Escape 2-D, which somebody changed, still sends them.)
@@ -23,9 +27,9 @@
 #include "common_module.h"
 #include "vec_module.h"
 
-#define DRIVE           (25.0f)                                                     // Turns a second, more each second, when it is still
-#define FASTEST         (32.0f)                                                     // Turns a second
-#define DRAG            (0.04f)                                                     // Of its speed, lost each second
+#define DRIVE           (30.0f)                                                     // Turns a second, more each second, when it is still
+#define FASTEST         (40.0f)                                                     // Turns a second
+#define DRAG            (0.2f)                                                      // Of its speed, lost each second
 #define SLOWEST         (6.0f)                                                      // Slower than this, the picture is as if it weren't there
 #define HOLE            (1.0f / 180)                                                // Of a turn
 #define GIVES_UP        (MCH_CLOCK / 2)                                             // Without a pulse for so long, it isn't a game that uses it
