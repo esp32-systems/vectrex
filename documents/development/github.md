@@ -1,6 +1,6 @@
 # GitHub, and putting it on the board
 
-There is no repository on GitHub yet : the owner decides that. When there is, `.github/workflows/build.yml` has it build three things, each time `main` is pushed (unless only `development` or `components` documents changed) :
+There is a repository at https://github.com/esp32-systems/vectrex. `.github/workflows/build.yml` has it build three things, each time `main` is pushed (unless only `development` or `components` documents changed) :
 
 | | |
 | --- | --- |
