@@ -1,6 +1,6 @@
 # What was tried
 
-28th and 29th December 2026, on the PC. **On the board, only the main screen and Scramble have been tried** : the owner said that they look good, on 29th December. Nothing else here is about the board.
+28th and 29th December 2026, on the PC. **On the board**, on 29th December : the owner said that the main screen and Scramble look good. Mine Storm, Berzerk, Polar Rescue, Spike, Star Trek and Web Wars were then started and played for a few seconds each, by control.py. Nobody has listened to the sound, or tried a gamepad, there. The rest of this is about the PC.
 
 ## The tests
 
@@ -56,7 +56,7 @@ Each item was used, and did what it says : the list, with directories and a `.zi
 
 ## Speed
 
-On the PC it is about 88 times real speed. On the board it isn't known.
+On the PC it is about 88 times real speed. On the board it is 1.9 to 3 times, flat out. At real speed all 50 frames are run each second, and 25 to 50 of them are drawn, depending on the game.
 
 ## The Windows version
 
