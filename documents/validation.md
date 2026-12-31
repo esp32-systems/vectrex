@@ -1,6 +1,6 @@
 # What was tried
 
-28th and 29th December 2026, on the PC. **On the board**, on 29th December : the owner said that the main screen and Scramble look good. Mine Storm, Berzerk, Polar Rescue, Spike, Star Trek and Web Wars were then started and played for a few seconds each, by control.py. Nobody has listened to the sound, or tried a gamepad, there. The rest of this is about the PC.
+28th and 29th December 2026, on the PC. **On the board**, on 29th December : the owner said that the main screen and Scramble look good. Mine Storm, Berzerk, Polar Rescue, Spike, Star Trek and Web Wars were then started and played for a few seconds each, by control.py. On 31st December the owner tried it there again, with v1.1, and said that it is fine. The rest of this is about the PC.
 
 ## The tests
 
