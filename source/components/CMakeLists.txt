@@ -29,7 +29,7 @@ if (NOT EXISTS ${SHARED_DIR}/common)
     endif()
 endif()
 
-set(LIBRARY_PARTS common display usb keyboard hid sound storage network roms cpu6809 via ay8912 archive vectrex control)
+set(LIBRARY_PARTS common display usb keyboard hid sound storage network roms cpu6809 6522 ay8912 archive vectrex control)
 
 set(LIBRARY_SOURCES "")
 set(LIBRARY_INCLUDES include)

@@ -17,7 +17,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "cpu_module.h"
-#include "via_module.h"
+#include "6522.h"
 
 #define MCH_NAME        "vectrex"                                                   // Its directories on the storage
 #define MCH_MAX_SPEED   (16)
