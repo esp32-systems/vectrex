@@ -13,6 +13,7 @@ It needs a C compiler, CMake, SDL3, and the console's ROM : [roms.md](roms.md). 
 
 | | |
 | --- | --- |
+| `<file>` | Start this file, from anywhere on the PC. It can be before or after the options |
 | `-start <file>` | A cartridge on the storage |
 | `-load <file>` | One from anywhere on the PC |
 | `-rom <n>` | 0 the American console's ROM, 1 the international |
