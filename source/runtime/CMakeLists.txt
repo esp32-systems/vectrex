@@ -65,8 +65,8 @@ if (NOT EXISTS ${SHARED_DIR}/common)
 endif()
 
 include_directories(${LIBDIR}/include)
-foreach(part common display usb keyboard hid sound storage network roms cpu6809 6522 ay8912 archive vectrex control)
-    if (EXISTS ${LIBDIR}/${part})
+foreach(part common display usb keyboard hid sound storage network roms 6809 6522 ay-3-8912 archive vectrex control)
+    if (EXISTS ${LIBDIR}/${part}/src)
         include_directories(${LIBDIR}/${part}/include)
     elseif (EXISTS ${SHARED_DIR}/${part})
         include_directories(${SHARED_DIR}/${part}/include)
@@ -123,11 +123,11 @@ file(GLOB_RECURSE SHARED_LIB
     "${SHARED_DIR}/hid/src/*.c"
     "${LIBDIR}/vectrex/src/*.c"
     "${PARTS_DIR}/6522/src/*.c"
-    "${LIBDIR}/ay8912/src/*.c"
+    "${PARTS_DIR}/ay-3-8912/src/*.c"
     "${SHARED_DIR}/roms/src/*.c"
-    "${LIBDIR}/archive/src/*.c"
+    "${SHARED_DIR}/archive/src/*.c"
     "${LIBDIR}/control/src/*.c"
-    "${LIBDIR}/cpu6809/src/*.c"
+    "${PARTS_DIR}/6809/src/*.c"
     "${SHARED_DIR}/network/src/network.c")
 if (CPU_DEBUGGER)
     file(GLOB debugger_sources "${LIBDIR}/cpu6809/debugger/*.c")

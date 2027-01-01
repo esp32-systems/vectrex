@@ -179,6 +179,7 @@ static void KEEPINRAM(_WriteVIA)(uint16_t address,uint8_t data) {
 #define CPU_READ(cpu,address)       (IS_VIA(address) ? _ReadVIA(address) : CPU_FETCH(cpu,address))
 #define CPU_WRITE(cpu,address,data) { if (IS_VIA(address)) _WriteVIA(address,data); \
                                       writePage[(uint16_t)(address) >> PAGE_BITS][(address) & (PAGE_SIZE - 1)] = (data); }
+#define CPU_EACH_BYTE                                                               // The 6522 is to know when each is
 #include "cpu_execute.h"
 
 /**

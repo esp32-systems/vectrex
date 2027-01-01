@@ -12,7 +12,7 @@
 
 `gamepad.c` checks gamepads and the mouse, without them.
 
-`make -C source/components/cpu6809/test` checks the 6809 : what instructions do, the cycles of 1607 against `lwasm`'s, the cycle that each access is in, interrupts, and the disassembler.
+`make -C source/shared/parts/6809/test` checks the 6809 : what instructions do, the cycles of 1607 against `lwasm`'s, the cycle that each access is in, interrupts, and the disassembler.
 
 ## Trying a game
 
