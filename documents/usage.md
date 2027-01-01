@@ -30,7 +30,7 @@ It needs a C compiler, CMake, SDL3, and the console's ROM : [roms.md](roms.md). 
 
 With no cartridge it shows its title for 10 seconds, and plays **Mine Storm**, which is in its ROM. Button 4 starts it.
 
-Other games are `.vec`, `.bin`, `.gam` or `.rom` files, or a `.zip` with one in it. On the board's SD card, put them in `/vectrex`. On a PC, they can be anywhere below the directory that it is started from, which is its "SD card".
+Other games are `.vec`, `.bin`, `.gam` or `.rom` files, or a `.zip` with one in it. On the board's SD card, put them in `/software/vectrex`. On a PC, they can be anywhere below the directory that it is started from, which is its "SD card".
 
 Print Screen opens the menu, and "Cartridge" has a list of them. A letter goes to the next name that starts with it. The game that was in is there again the next time.
 
@@ -74,7 +74,7 @@ Player 2's button 4 can't be used with either : it is the same wire.
 
 ## The menu
 
-Arrow keys move and change, and Return chooses. What you choose is kept in `vectrex.cfg`, which is in `/vectrex` on the board.
+Arrow keys move and change, and Return chooses. What you choose is kept in `vectrex.cfg`, which is in `/software/vectrex` on the board.
 
 - **Console's ROM** : the American, or the international if you have it. Turn it off and on to use it.
 - **Fade** : how long lines stay after they were drawn. "None" flickers in games that don't draw everything each time.

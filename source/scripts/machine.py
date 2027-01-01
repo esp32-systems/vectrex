@@ -27,7 +27,7 @@ FRAME_RATE = 50                                                                 
 REGISTERS = [ "A","B","X","Y","U","S","PC","DP","CC" ]
 FLAGS = ("CC","EFHINZVC")
 JOYSTICK = { "up":1,"right":2,"down":4,"left":8,"b1":16,"b2":32,"b3":64,"b4":128 }
-START_DIRECTORY = "/vectrex"
+START_DIRECTORY = "/software/vectrex"
 VIA = "ORB ORA DDRB DDRA T1C-L T1C-H T1L-L T1L-H T2C-L T2C-H SR ACR PCR IFR IER ORA'".split()
 
 @Command("cart [name | -]","what cartridge is in, or change it","media",(0,1))
