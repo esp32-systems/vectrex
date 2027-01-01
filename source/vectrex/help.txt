@@ -18,5 +18,5 @@ Options :
 
 The mouse is the light pen, while its left button is down.
 
-Print Screen is the menu, and Scroll Lock the debugger. Ctrl-Escape turns it off and on, Ctrl-F1 is its reset
+Ctrl-F11 is the menu, and Scroll Lock the debugger. Ctrl-Escape turns it off and on, Ctrl-F1 is its reset
 button and Ctrl-F12 turbo.
