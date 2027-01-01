@@ -11,7 +11,7 @@
 #
 #       The emulator has to have been built.
 #
-INCLUDES = $(patsubst %,-I%,$(wildcard ../../components/*/include)) -I../../components/include $(patsubst %,-I%,$(wildcard ../../shared/systems/*/include ../../shared/parts/*/include))
+INCLUDES = $(patsubst %,-I%,$(wildcard ../../components/*/include)) -I../../components/include $(patsubst %,-I%,$(wildcard ../../shared/systems/*/include) ../../shared/parts/6809/include ../../shared/parts/6522/include)
 
 test: build/gamepad
 	build/gamepad
